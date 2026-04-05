@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vidsure MCP — Database Schema by Production Stage</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace; background: #0a0a0f; color: #e0e0e8; padding: 40px; line-height: 1.5; }
+  h1 { font-size: 24px; color: #fff; margin-bottom: 8px; font-weight: 600; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; margin-bottom: 24px; }
+  .table-card { background: #12121a; border: 1px solid #1e1e2e; border-radius: 12px; overflow: hidden; transition: border-color 0.2s; }
+  .table-card:hover { border-color: #3b3b5c; }
+  .table-header { padding: 16px 20px; border-bottom: 1px solid #1e1e2e; display: flex; align-items: center; gap: 10px; }
+  .table-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+  .table-name { font-size: 16px; font-weight: 600; color: #fff; }
+  .table-desc { font-size: 11px; color: #555; margin-left: auto; }
+  .columns { padding: 12px 20px; }
+  .col-row { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid #0e0e16; font-size: 13px; }
+  .col-row:last-child { border-bottom: none; }
+  .col-name { width: 200px; color: #c8c8d8; font-weight: 500; }
+  .col-type { width: 140px; color: #7a7a9a; font-size: 12px; }
+  .col-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .col-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .badge-pk { background: #2a1f3d; color: #b388ff; }
+  .badge-fk { background: #1a2f3d; color: #64b5f6; }
+  .badge-unique { background: #1f2f1a; color: #a5d6a7; }
+  .badge-default { background: #2f2a1a; color: #ffd54f; }
+  .badge-nullable { background: #1a1a1a; color: #555; }
+  .badge-jsonb { background: #3d2a1a; color: #ffab91; }
+  .badge-zod { background: #2a3d1a; color: #c5e1a5; }
+  .constraint-row { font-size: 11px; color: #555; padding: 6px 0 2px; }
+
+  .icon-ch { background: #1a2f3d; color: #64b5f6; }
+  .icon-se { background: #2a1f3d; color: #b388ff; }
+  .icon-ss { background: #2f2a1a; color: #ffd54f; }
+  .icon-hi { background: #3d1a2a; color: #f48fb1; }
+  .icon-rs { background: #3d1a1a; color: #ef9a9a; }
+  .icon-rc { background: #2f1a2f; color: #f48fb1; }
+  .icon-dt { background: #1a2a3d; color: #90caf9; }
+  .icon-rt { background: #3d2f1a; color: #ffe082; }
+  .icon-sc { background: #2a3d1a; color: #c5e1a5; }
+  .icon-ch2 { background: #3d2f1a; color: #ffe082; }
+  .icon-vr { background: #1a3d1a; color: #a5d6a7; }
+  .icon-tr { background: #3d1a3d; color: #ce93d8; }
+  .icon-wt { background: #1a1a3d; color: #9fa8da; }
+  .icon-cp { background: #1a3d3d; color: #80deea; }
+  .icon-co { background: #2a2a1a; color: #dce775; }
+  .icon-br { background: #3d2a2a; color: #ef9a9a; }
+  .icon-jo { background: #3d2a1a; color: #ffab91; }
+  .icon-rn { background: #2a1a2a; color: #b39ddb; }
+  .icon-cl { background: #1a2a2a; color: #80cbc4; }
+
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 18px; color: #fff; margin-bottom: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .section-subtitle { font-size: 12px; color: #555; margin-bottom: 20px; }
+  .enums-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .enum-card { background: #12121a; border: 1px solid #1e1e2e; border-radius: 10px; padding: 16px; }
+  .enum-name { font-size: 14px; color: #b388ff; font-weight: 600; margin-bottom: 8px; }
+  .enum-values { display: flex; flex-wrap: wrap; gap: 6px; }
+  .enum-val { font-size: 11px; padding: 3px 8px; background: #1a1a2e; border-radius: 4px; color: #9a9ab8; }
+
+  .relationships { background: #12121a; border: 1px solid #1e1e2e; border-radius: 12px; padding: 24px; }
+  .rel-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 13px; border-bottom: 1px solid #0e0e16; }
+  .rel-row:last-child { border-bottom: none; }
+  .rel-from, .rel-to { color: #fff; font-weight: 600; padding: 4px 10px; background: #1a1a2e; border-radius: 6px; font-size: 12px; }
+  .rel-arrow { color: #555; font-size: 16px; min-width: 50px; text-align: center; }
+  .rel-type { color: #7a7a9a; font-size: 11px; }
+
+  .decisions { background: #12121a; border: 1px solid #1e1e2e; border-radius: 12px; padding: 24px; }
+  .decision { padding: 10px 0; border-bottom: 1px solid #0e0e16; }
+  .decision:last-child { border-bottom: none; }
+  .decision-label { font-size: 12px; color: #b388ff; font-weight: 600; margin-bottom: 4px; }
+  .decision-text { font-size: 13px; color: #9a9ab8; }
+
+  .footer { text-align: center; color: #333; font-size: 11px; margin-top: 60px; padding-top: 20px; border-top: 1px solid #1e1e2e; }
+  .divider { border: none; border-top: 1px solid #1e1e2e; margin: 48px 0 40px; }
+
+  .jsonb-note { background: #1a1510; border: 1px solid #3d2a1a; border-radius: 8px; padding: 12px 16px; margin: 8px 0; font-size: 12px; color: #ffab91; }
+  .jsonb-note strong { color: #ffe082; }
+
+  .stage-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; margin-left: 8px; }
+
+  .note-card { background: #12121a; border: 1px solid #1e1e2e; border-radius: 12px; padding: 24px; font-size: 13px; color: #9a9ab8; line-height: 1.7; }
+  .note-card strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<h1>Vidsure MCP — Database Schema by Production Stage</h1>
+<p class="subtitle">Tables organized by the stage that produces them. Read top-to-bottom to see data accumulate as a session progresses.</p>
+
+<!-- ========== KEY DECISIONS ========== -->
+<div class="section">
+  <div class="section-title">Key Design Decisions</div>
+  <div class="decisions">
+    <div class="decision">
+      <div class="decision-label">1. Hybrid: Relational + JSONB</div>
+      <div class="decision-text">Fixed-shape data = relational. Variable-shape data (channel configs, persona, choreography props) = JSONB validated by Zod. Prisma 7 types the fields; Zod enforces shape before writes.</div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">2. JSONB Rule</div>
+      <div class="decision-text">Use when shape varies by type/provider. Channel voiceover config varies by TTS provider. Channel style config expands over time. Choreography cue props vary per component. Everything else is relational.</div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">3. S3 = Media Only</div>
+      <div class="decision-text">MP3 audio, MP4 video, PNG frames, b-roll clips. All structured data in Postgres.</div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">4. Stage Flow = App Logic, Stage State = DB</div>
+      <div class="decision-text">Stage sequences and transitions are code constants (STAGE_SEQUENCES). DB tracks current state (session_stages) and audit trail (session_history). Re-runs reset the existing row; session_history logs the event. sessions.current_stage_id FKs to the active stage row.</div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">5. Local Dev</div>
+      <div class="decision-text">PGlite + Docker (MinIO + Postgres + RabbitMQ) from day one.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ENUMS ========== -->
+<div class="section">
+  <div class="section-title">Enums</div>
+  <div class="enums-grid">
+    <div class="enum-card">
+      <div class="enum-name">SessionMode</div>
+      <div class="enum-values">
+        <span class="enum-val">full_ai</span>
+        <span class="enum-val">script_in</span>
+        <span class="enum-val">voiceover_in</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">SessionStatus</div>
+      <div class="enum-values">
+        <span class="enum-val">active</span>
+        <span class="enum-val">completed</span>
+        <span class="enum-val">failed</span>
+        <span class="enum-val">archived</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">StageStatus</div>
+      <div class="enum-values">
+        <span class="enum-val">pending</span>
+        <span class="enum-val">in_progress</span>
+        <span class="enum-val">completed</span>
+        <span class="enum-val">skipped</span>
+        <span class="enum-val">failed</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">JobStatus</div>
+      <div class="enum-values">
+        <span class="enum-val">queued</span>
+        <span class="enum-val">processing</span>
+        <span class="enum-val">completed</span>
+        <span class="enum-val">failed</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">JobType</div>
+      <div class="enum-values">
+        <span class="enum-val">render</span>
+        <span class="enum-val">tts</span>
+        <span class="enum-val">broll</span>
+        <span class="enum-val">transcode</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">ScriptStatus</div>
+      <div class="enum-values">
+        <span class="enum-val">draft</span>
+        <span class="enum-val">review</span>
+        <span class="enum-val">final</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">BrollSource</div>
+      <div class="enum-values">
+        <span class="enum-val">pexels</span>
+        <span class="enum-val">pixabay</span>
+        <span class="enum-val">youtube</span>
+        <span class="enum-val">upload</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">ComponentCatalog</div>
+      <div class="enum-values">
+        <span class="enum-val">default</span>
+        <span class="enum-val">user</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">DebateRole</div>
+      <div class="enum-values">
+        <span class="enum-val">pro</span>
+        <span class="enum-val">anti</span>
+        <span class="enum-val">judge</span>
+      </div>
+    </div>
+    <div class="enum-card">
+      <div class="enum-name">ResearchSourceType</div>
+      <div class="enum-values">
+        <span class="enum-val">grok</span>
+        <span class="enum-val">chatgpt</span>
+        <span class="enum-val">gemini</span>
+        <span class="enum-val">websearch</span>
+        <span class="enum-val">academic</span>
+        <span class="enum-val">youtube</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FOUNDATION ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Foundation (cross-cutting) <span class="stage-badge" style="background:#1a2f3d;color:#64b5f6;">FOUNDATION</span></div>
+  <div class="section-subtitle">4 tables — Identity, state tracking, audit trail. These support every stage.</div>
+  <div class="grid">
+
+    <!-- channels -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-ch">Ch</div>
+        <div class="table-name">channels</div>
+        <div class="table-desc">Channel identity + config</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">slug</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-unique">UNIQUE</span></span></div>
+        <div class="col-row"><span class="col-name">name</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">description</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">youtube_channel_id</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">youtube_handle</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">voiceover_config</span><span class="col-type">JSONB</span><span class="col-badges"><span class="col-badge badge-jsonb">JSONB</span><span class="col-badge badge-zod">Zod</span></span></div>
+        <div class="col-row"><span class="col-name">style_config</span><span class="col-type">JSONB</span><span class="col-badges"><span class="col-badge badge-jsonb">JSONB</span><span class="col-badge badge-zod">Zod</span></span></div>
+        <div class="col-row"><span class="col-name">api_keys</span><span class="col-type">JSONB</span><span class="col-badges"><span class="col-badge badge-jsonb">JSONB</span><span class="col-badge badge-zod">Zod</span></span></div>
+        <div class="col-row"><span class="col-name">persona</span><span class="col-type">JSONB</span><span class="col-badges"><span class="col-badge badge-jsonb">JSONB</span><span class="col-badge badge-zod">Zod</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="col-row"><span class="col-name">updated_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+      <div class="jsonb-note">
+        <strong>voiceover_config:</strong> { provider, voice_id, language, speed, pitch } — varies by TTS provider<br>
+        <strong>style_config:</strong> { default_theme, accent_color, intro_preset, outro_preset, watermark_url } — expands over time<br>
+        <strong>api_keys:</strong> { pexels: { configured, ref }, gemini: { ... } } — never stores actual secrets<br>
+        <strong>persona:</strong> { tone, target_audience, content_niche, vocabulary_style, forbidden_topics, example_phrases } — shapes all creative stages
+      </div>
+    </div>
+
+    <!-- sessions -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-se">Se</div>
+        <div class="table-name">sessions</div>
+        <div class="table-desc">Video production sessions</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">channel_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK channels</span></span></div>
+        <div class="col-row"><span class="col-name">topic</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">mode</span><span class="col-type">SessionMode</span></div>
+        <div class="col-row"><span class="col-name">status</span><span class="col-type">SessionStatus</span><span class="col-badges"><span class="col-badge badge-default">active</span></span></div>
+        <div class="col-row"><span class="col-name">current_stage_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK session_stages</span><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="col-row"><span class="col-name">updated_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+    <!-- session_stages -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-ss">Ss</div>
+        <div class="table-name">session_stages</div>
+        <div class="table-desc">Per-session stage progress (one row per stage, reset on re-run)</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">stage_name</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">status</span><span class="col-type">StageStatus</span><span class="col-badges"><span class="col-badge badge-default">pending</span></span></div>
+        <div class="col-row"><span class="col-name">started_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">completed_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">message</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, stage_name)</div>
+      </div>
+    </div>
+
+    <!-- session_history -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-hi">Hi</div>
+        <div class="table-name">session_history</div>
+        <div class="table-desc">Audit log of all events (including re-runs)</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">event</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">stage_name</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">detail</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== IDEATING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Ideating <span class="stage-badge" style="background:#2a1f3d;color:#b388ff;">IDEATE</span></div>
+  <div class="section-subtitle">No new tables — uses sessions + channels. Session created, topic confirmed.</div>
+  <div class="note-card">
+    Creates a <strong>session</strong> row and <strong>session_stage</strong> rows. Reads channel config + persona from <strong>channels</strong>.
+  </div>
+</div>
+
+<!-- ========== RESEARCHING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Researching <span class="stage-badge" style="background:#3d1a1a;color:#ef9a9a;">RESEARCH</span></div>
+  <div class="section-subtitle">2 tables — Raw multi-model research and deduplicated scored claims</div>
+  <div class="grid">
+
+    <!-- research_sources -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-rs">Rs</div>
+        <div class="table-name">research_sources</div>
+        <div class="table-desc">Raw research per model/source</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">source_type</span><span class="col-type">ResearchSourceType</span></div>
+        <div class="col-row"><span class="col-name">raw_content</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, source_type)</div>
+      </div>
+    </div>
+
+    <!-- research_claims -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-rc">Rc</div>
+        <div class="table-name">research_claims</div>
+        <div class="table-desc">Deduplicated, scored claims</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">claim</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">confidence</span><span class="col-type">FLOAT</span></div>
+        <div class="col-row"><span class="col-name">source_count</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">sources</span><span class="col-type">TEXT[]</span></div>
+        <div class="col-row"><span class="col-name">category</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== DEBATING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Debating <span class="stage-badge" style="background:#1a2a3d;color:#90caf9;">DEBATE</span></div>
+  <div class="section-subtitle">1 table — Pro/anti/judge argumentation turns</div>
+  <div class="grid">
+
+    <!-- debate_turns -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-dt">Dt</div>
+        <div class="table-name">debate_turns</div>
+        <div class="table-desc">Pro/anti/judge argumentation</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">turn_number</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">role</span><span class="col-type">DebateRole</span></div>
+        <div class="col-row"><span class="col-name">model</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">content</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, turn_number)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== RED TEAMING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Red Teaming <span class="stage-badge" style="background:#3d2f1a;color:#ffe082;">RED TEAM</span></div>
+  <div class="section-subtitle">1 table — External LLM challenge responses</div>
+  <div class="grid">
+
+    <!-- red_team_responses -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-rt">Rt</div>
+        <div class="table-name">red_team_responses</div>
+        <div class="table-desc">External LLM challenges</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">target_stage</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">model</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">prompt_sent</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">response</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">agreement_score</span><span class="col-type">FLOAT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== SCRIPTING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Scripting <span class="stage-badge" style="background:#2a3d1a;color:#c5e1a5;">SCRIPT</span></div>
+  <div class="section-subtitle">2 tables — Versioned scripts with per-chapter content</div>
+  <div class="grid">
+
+    <!-- scripts -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-sc">Sc</div>
+        <div class="table-name">scripts</div>
+        <div class="table-desc">Script versions per session</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">version</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">status</span><span class="col-type">ScriptStatus</span><span class="col-badges"><span class="col-badge badge-default">draft</span></span></div>
+        <div class="col-row"><span class="col-name">total_word_count</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">estimated_duration_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, version)</div>
+      </div>
+    </div>
+
+    <!-- script_chapters -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-ch2">Ch</div>
+        <div class="table-name">script_chapters</div>
+        <div class="table-desc">Per-chapter content</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">script_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK scripts</span></span></div>
+        <div class="col-row"><span class="col-name">chapter_number</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">title</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">content</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">word_count</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">estimated_duration_ms</span><span class="col-type">INT</span></div>
+        <div class="constraint-row">UNIQUE(script_id, chapter_number)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== VOICEOVER ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Voiceover <span class="stage-badge" style="background:#1a3d1a;color:#a5d6a7;">VOICEOVER</span></div>
+  <div class="section-subtitle">1 table — TTS output metadata per chapter (MP3 audio in S3)</div>
+  <div class="grid">
+
+    <!-- voiceover_records -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-vr">Vr</div>
+        <div class="table-name">voiceover_records</div>
+        <div class="table-desc">TTS output per chapter</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">chapter_number</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">s3_path</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">duration_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">sample_rate</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-default">44100</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, chapter_number)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== TRANSCRIBING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Transcribing <span class="stage-badge" style="background:#3d1a3d;color:#ce93d8;">TRANSCRIBE</span></div>
+  <div class="section-subtitle">2 tables — STT transcripts and per-word timestamps for sync</div>
+  <div class="grid">
+
+    <!-- transcripts -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-tr">Tr</div>
+        <div class="table-name">transcripts</div>
+        <div class="table-desc">STT output per chapter</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">chapter_number</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">full_text</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">confidence</span><span class="col-type">FLOAT</span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, chapter_number)</div>
+      </div>
+    </div>
+
+    <!-- word_timings -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-wt">Wt</div>
+        <div class="table-name">word_timings</div>
+        <div class="table-desc">Per-word timestamps</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">transcript_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK transcripts</span></span></div>
+        <div class="col-row"><span class="col-name">word_index</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">word</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">start_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">end_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">confidence</span><span class="col-type">FLOAT</span></div>
+        <div class="constraint-row">UNIQUE(transcript_id, word_index)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== CHOREOGRAPHING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Choreographing <span class="stage-badge" style="background:#1a3d3d;color:#80deea;">CHOREOGRAPH</span></div>
+  <div class="section-subtitle">2 tables — Component preset registry and visual overlay timeline</div>
+  <div class="grid">
+
+    <!-- component_presets -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-cp">Cp</div>
+        <div class="table-name">component_presets</div>
+        <div class="table-desc">Preset registry metadata (JSON render trees live as files in catalogs/)</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">slug</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">catalog</span><span class="col-type">ComponentCatalog</span></div>
+        <div class="col-row"><span class="col-name">name</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">description</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">min_duration_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">max_per_video</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">min_spacing_ms</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">variants</span><span class="col-type">TEXT[]</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">file_path</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="constraint-row">UNIQUE(catalog, slug)</div>
+      </div>
+    </div>
+
+    <!-- choreography_cues -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-co">Co</div>
+        <div class="table-name">choreography_cues</div>
+        <div class="table-desc">Visual overlay timeline</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">chapter_number</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">cue_index</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">component_slug</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">variant</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">start_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">duration_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">theme</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-default">dark</span></span></div>
+        <div class="col-row"><span class="col-name">broll_clip_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK broll_clips</span><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">props</span><span class="col-type">JSONB</span><span class="col-badges"><span class="col-badge badge-jsonb">JSONB</span><span class="col-badge badge-zod">Zod</span></span></div>
+        <div class="constraint-row">UNIQUE(session_id, chapter_number, cue_index)</div>
+      </div>
+      <div class="jsonb-note">
+        <strong>props:</strong> varies per component — e.g. QuoteCard: { quote, attribution, portrait }, BulletList: { items, columns }. Validated by per-component Zod schemas.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== B-ROLL ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">B-Roll <span class="stage-badge" style="background:#3d2a2a;color:#ef9a9a;">B-ROLL</span></div>
+  <div class="section-subtitle">1 table — Sourced clip metadata (actual media in S3)</div>
+  <div class="grid">
+
+    <!-- broll_clips -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-br">Br</div>
+        <div class="table-name">broll_clips</div>
+        <div class="table-desc">B-roll media metadata</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">cue_id</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">source</span><span class="col-type">BrollSource</span></div>
+        <div class="col-row"><span class="col-name">source_id</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">source_url</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">s3_path</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">duration_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">width</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">height</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">trim_start_ms</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-default">0</span></span></div>
+        <div class="col-row"><span class="col-name">trim_end_ms</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== RENDERING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Rendering <span class="stage-badge" style="background:#2a1a2a;color:#b39ddb;">RENDER</span></div>
+  <div class="section-subtitle">2 tables — RabbitMQ job tracking and rendered media outputs</div>
+  <div class="grid">
+
+    <!-- jobs -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-jo">Jo</div>
+        <div class="table-name">jobs</div>
+        <div class="table-desc">RabbitMQ job state tracking</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">type</span><span class="col-type">JobType</span></div>
+        <div class="col-row"><span class="col-name">status</span><span class="col-type">JobStatus</span><span class="col-badges"><span class="col-badge badge-default">queued</span></span></div>
+        <div class="col-row"><span class="col-name">progress</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-default">0</span></span></div>
+        <div class="col-row"><span class="col-name">error</span><span class="col-type">TEXT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">queued_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="col-row"><span class="col-name">started_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">completed_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+      </div>
+    </div>
+
+    <!-- render_outputs -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-rn">Ro</div>
+        <div class="table-name">render_outputs</div>
+        <div class="table-desc">Rendered chapter/final media</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">job_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK jobs</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span></span></div>
+        <div class="col-row"><span class="col-name">chapter_number</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">output_type</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">s3_path</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">duration_ms</span><span class="col-type">INT</span></div>
+        <div class="col-row"><span class="col-name">file_size_bytes</span><span class="col-type">BIGINT</span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== LEARNING ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Learning (post-launch) <span class="stage-badge" style="background:#1a1a2e;color:#888;">POST-LAUNCH</span></div>
+  <div class="section-subtitle">1 table — System learns from user decisions over time</div>
+  <div class="grid">
+
+    <!-- channel_learnings -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-icon icon-cl">Cl</div>
+        <div class="table-name">channel_learnings</div>
+        <div class="table-desc">Accumulated per-channel insights</div>
+      </div>
+      <div class="columns">
+        <div class="col-row"><span class="col-name">id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-pk">PK</span></span></div>
+        <div class="col-row"><span class="col-name">channel_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK channels</span></span></div>
+        <div class="col-row"><span class="col-name">session_id</span><span class="col-type">UUID</span><span class="col-badges"><span class="col-badge badge-fk">FK sessions</span><span class="col-badge badge-nullable">NULL</span></span></div>
+        <div class="col-row"><span class="col-name">stage</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">category</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">learning</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span class="col-name">confidence</span><span class="col-type">FLOAT</span></div>
+        <div class="col-row"><span class="col-name">applied_count</span><span class="col-type">INT</span><span class="col-badges"><span class="col-badge badge-default">0</span></span></div>
+        <div class="col-row"><span class="col-name">created_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+        <div class="col-row"><span class="col-name">updated_at</span><span class="col-type">TIMESTAMPTZ</span><span class="col-badges"><span class="col-badge badge-default">NOW</span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== RELATIONSHIPS ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">All Relationships</div>
+  <div class="relationships">
+    <div class="rel-row"><span class="rel-from">channels</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">sessions</span><span class="rel-type">via channel_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">N &mdash; 1</span><span class="rel-to">session_stages</span><span class="rel-type">via current_stage_id (active stage)</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">session_stages</span><span class="rel-type">via session_id (all stages)</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">session_history</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">research_sources</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">research_claims</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">debate_turns</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">red_team_responses</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">scripts</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">scripts</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">script_chapters</span><span class="rel-type">via script_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">voiceover_records</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">transcripts</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">transcripts</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">word_timings</span><span class="rel-type">via transcript_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">choreography_cues</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">broll_clips</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">choreography_cues</span><span class="rel-type">via broll_clip_id (optional)</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">broll_clips</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">sessions</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">jobs</span><span class="rel-type">via session_id</span></div>
+    <div class="rel-row"><span class="rel-from">jobs</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">render_outputs</span><span class="rel-type">via job_id</span></div>
+    <div class="rel-row"><span class="rel-from">channels</span><span class="rel-arrow">1 &mdash; N</span><span class="rel-to">channel_learnings</span><span class="rel-type">via channel_id</span></div>
+  </div>
+</div>
+
+<!-- ========== SUMMARY ========== -->
+<hr class="divider">
+<div class="section">
+  <div class="section-title">Summary</div>
+  <div class="decisions">
+    <div class="decision">
+      <div class="decision-label">18 tables across 12 stages (Foundation + 10 pipeline stages + Learning)</div>
+      <div class="decision-text">
+        Foundation: 4 (channels, sessions, session_stages, session_history) &middot;
+        Ideating: 0 &middot;
+        Researching: 2 (research_sources, research_claims) &middot;
+        Debating: 1 (debate_turns) &middot;
+        Red Teaming: 1 (red_team_responses) &middot;
+        Scripting: 2 (scripts, script_chapters) &middot;
+        Voiceover: 1 (voiceover_records) &middot;
+        Transcribing: 2 (transcripts, word_timings) &middot;
+        Choreographing: 2 (component_presets, choreography_cues) &middot;
+        B-Roll: 1 (broll_clips) &middot;
+        Rendering: 2 (jobs, render_outputs) &middot;
+        Learning: 1 (channel_learnings)
+      </div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">5 JSONB columns (all Zod-validated)</div>
+      <div class="decision-text">
+        channels.voiceover_config &middot;
+        channels.style_config &middot;
+        channels.api_keys &middot;
+        channels.persona &middot;
+        choreography_cues.props
+      </div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">10 enums</div>
+      <div class="decision-text">SessionMode, SessionStatus, StageStatus, JobStatus, JobType, ScriptStatus, BrollSource, ComponentCatalog, DebateRole, ResearchSourceType</div>
+    </div>
+    <div class="decision">
+      <div class="decision-label">Stage sequences defined as code constants, not DB tables</div>
+      <div class="decision-text">STAGE_SEQUENCES in application code controls flow. The DB only tracks current state and history.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Vidsure MCP &middot; Full Database Schema (Stage-wise) &middot; April 2026
+</div>
+
+</body>
+</html>

@@ -11,27 +11,33 @@
 - Empty repo: CLAUDE.md, .gitignore, `.reference/legacy/`
 - 12 legacy JSX components + 11 GSAP timelines ready for JSON preset conversion
 - Architecture and PRD fully defined in Notion
+- All structured data in Postgres (18 tables across 9 phases). S3 is media-only. JSONB for variable-shape configs only (Zod-validated)
+- Stage sequences as code constants (`src/config/stages.ts`), not a DB table. Stage re-runs reset the row; session_history logs the event
+- Full schema: `docs/schema-design.html`
 
 ---
 
-## Milestone 1: Foundation (Weeks 1–2, ~18h)
+## Phase 1: Foundation (Weeks 1–2, ~18h)
 
-**Goal:** Session management working end-to-end via MCP tool calls.
+**Goal:** Project scaffold + session management working end-to-end via MCP tool calls.
 
-**Success criteria:** `create_session` via MCP tool call creates a row in Postgres and directory structure in MinIO.
+**Success criteria:** `create_session` via MCP creates a row in Postgres and directory in MinIO.
+
+**Tables:** channels, sessions, session_stages, session_history (4 tables)
 
 ### Deliverables
 
 - [ ] Project scaffold: pnpm, TypeScript (ESM), MCP SDK, Prisma 7, Zod
-- [ ] Prisma schema: sessions, channels, stages, jobs, history
-- [ ] Config loader (env vars, S3 endpoint, DB URL, API keys)
-- [ ] S3 client wrapper (MinIO local, B2 prod — same S3 API)
-- [ ] Session service: create, get, update_stage, validate_stage, save/get_stage_output, history logging
+- [ ] Prisma schema: channels (with JSONB configs + persona), sessions, session_stages, session_history
+- [ ] Config loader (Zod-validated env vars, fail fast on startup)
+- [ ] S3 client wrapper (MinIO local, B2 prod)
+- [ ] Session service: create, get, update_stage, validate_stage, history logging
 - [ ] Channel service: get_config, list_channels
-- [ ] MCP tool handlers (8 tools): create_session, get_session, update_stage, validate_stage, save_stage_output, get_stage_output, get_channel_config, list_channels
-- [ ] MCP server entry point wiring all tool registrations
-- [ ] Docker Compose: MinIO + Postgres + RabbitMQ
-- [ ] Prisma seed: test channel for immediate verification
+- [ ] MCP tool handlers: create_session, get_session, update_stage, validate_stage, get_channel_config, list_channels
+- [ ] MCP server entry point
+- [ ] Docker Compose: MinIO + Postgres + RabbitMQ (full from day one)
+- [ ] Prisma seed: AcrossMinds test channel
+- [ ] Stage sequences as code constants (STAGE_SEQUENCES)
 - [ ] End-to-end test through Claude Code
 
 ### Files
@@ -40,7 +46,7 @@
 package.json, tsconfig.json, docker-compose.yml
 prisma/schema.prisma, prisma/seed.ts
 src/index.ts
-src/config/index.ts
+src/config/index.ts, src/config/stages.ts
 src/lib/s3.ts
 src/services/session.service.ts
 src/services/channel.service.ts
@@ -50,13 +56,62 @@ src/tools/channel.ts
 
 ---
 
-## Milestone 2: Component Engine (Weeks 3–4, ~24h)
+## Phase 2: Research & Debate (Week 3, ~9h)
+
+**Goal:** Research merging and debate system working.
+
+**Success criteria:** Multi-source research merged with confidence scores, debate turns stored.
+
+**Tables:** research_sources, research_claims, debate_turns, red_team_responses (4 tables)
+
+### Deliverables
+
+- [ ] merge_research service: 6 raw sources → deduplicated, confidence-scored claims
+- [ ] get_research: full and summary formats
+- [ ] merge_red_team service: consensus matrix from external LLM responses
+- [ ] MCP tools: merge_research, get_research, merge_red_team
+
+### Files
+
+```
+src/services/research.service.ts
+src/services/redteam.service.ts
+src/tools/research.ts
+```
+
+---
+
+## Phase 3: Scripting (Weeks 3–4, ~9h)
+
+**Goal:** Script management with versioning and chapter structure.
+
+**Success criteria:** Draft → review → final script pipeline working, validated structure.
+
+**Tables:** scripts, script_chapters (2 tables)
+
+### Deliverables
+
+- [ ] Script service: create_draft, update, finalize (validate structure, chapter count, word count, estimated duration)
+- [ ] MCP tools: finalize_script, save_stage_output (for script drafts), get_stage_output
+
+### Files
+
+```
+src/services/script.service.ts
+src/tools/script.ts
+```
+
+---
+
+## Phase 4: Component Engine (Weeks 4–5, ~24h)
 
 **Goal:** JSON render engine working, all 12 presets converted from legacy JSX, Playwright capturing transparent PNG frames.
 
-**Success criteria:** Choreograph a component in Cowork, call `render_preview`, verify transparent PNG frames in MinIO.
+**Success criteria:** Choreograph a component, call `render_preview`, verify transparent PNG frames in MinIO.
 
-**This is the hardest and most important milestone — the core IP.**
+**Tables:** component_presets (1 table)
+
+**This is the hardest and most important phase — the core IP.**
 
 ### Deliverables
 
@@ -108,11 +163,13 @@ src/catalogs/default/*.json  (12 files)
 
 ---
 
-## Milestone 3: Audio Pipeline (Week 5, ~9h)
+## Phase 5: Audio Pipeline (Week 6, ~9h)
 
 **Goal:** Script → voiceover → transcription with word-level timings.
 
-**Success criteria:** Generate voiceover from script, transcribe it, verify `word_timings.json` has accurate per-word timestamps.
+**Success criteria:** Generate voiceover, transcribe, verify word_timings has accurate timestamps.
+
+**Tables:** voiceover_records, transcripts, word_timings (3 tables)
 
 ### Deliverables
 
@@ -136,88 +193,67 @@ src/tools/audio.ts
 
 ---
 
-## Milestone 4: B-Roll Pipeline (Weeks 5–6, ~13h)
+## Phase 6: Choreography & B-Roll (Weeks 6–7, ~13h)
 
-**Goal:** Stock footage search, download, YouTube extraction all working.
+**Goal:** Visual overlay choreography and b-roll sourcing working.
 
-**Success criteria:** Search Pexels, download a clip, extract a YouTube segment, verify all media in S3.
+**Success criteria:** Validate choreography constraints, search Pexels, download clips, extract YouTube segments.
+
+**Tables:** choreography_cues, broll_clips (2 tables)
 
 ### Deliverables
 
+- [ ] Choreography service: validate_choreography (text lengths, VersusCard spacing, BulletList cues, duration mins), save_choreography
 - [ ] Pexels + Pixabay API wrappers
-- [ ] yt-dlp wrapper (child_process)
+- [ ] yt-dlp wrapper
 - [ ] B-roll service: search, download + trim, YouTube extraction, upload_media
-- [ ] MCP tools: search_stock_broll, download_stock_broll, extract_youtube_clip, upload_media, get_broll_extract_ui
+- [ ] MCP tools: validate_choreography, save_choreography, search_stock_broll, download_stock_broll, extract_youtube_clip, upload_media
 
 ### Files
 
 ```
+src/services/choreography.service.ts
+src/services/broll.service.ts
 src/lib/stock-api.ts
 src/lib/ytdlp.ts
-src/services/broll.service.ts
+src/tools/choreography.ts
 src/tools/broll.ts
 ```
 
 ---
 
-## Milestone 5: Full Render Pipeline (Weeks 7–8, ~18h)
+## Phase 7: Full Render Pipeline (Weeks 7–8, ~18h)
 
-**Goal:** End-to-end: choreography → frame render → B-roll composite → chapter concat → final MP4.
+**Goal:** End-to-end rendering: choreography → frame render → B-roll composite → chapter concat → final MP4.
 
-**Success criteria:** Produce a complete video MP4 from a finalized session with choreography + audio + B-roll.
+**Success criteria:** Produce a complete video MP4 from a finalized session.
+
+**Tables:** jobs, render_outputs (2 tables)
 
 ### Deliverables
 
-- [ ] RabbitMQ client wrapper (connect, publish, consume, ack/nack)
+- [ ] RabbitMQ client wrapper
 - [ ] FFmpeg composite: overlay transparent PNGs onto B-roll at exact timestamps
 - [ ] Job service: enqueue to RabbitMQ, status tracking + progress updates in Postgres
-- [ ] Choreography service: validate_choreography (text lengths, VersusCard spacing, BulletList cues, duration mins), save_choreography
 - [ ] Full render pipeline: per-chapter frame render → composite → concat → loudnorm → final MP4
 - [ ] Worker entry point: RabbitMQ consumer for render/tts/broll/transcode queues
-- [ ] MCP tools: render_video, get_render_status, validate_choreography, save_choreography
+- [ ] MCP tools: render_video, get_render_status
+- [ ] MCP notifications for progress updates during long-running jobs (rendering, TTS, b-roll) — push "Chapter 2/5 complete, 40%" to client without polling
 
 ### Files
 
 ```
 src/lib/rabbitmq.ts
-src/lib/ffmpeg.ts  (extend)
+src/lib/ffmpeg.ts (extend)
 src/services/job.service.ts
-src/services/choreography.service.ts
-src/services/render.service.ts  (extend)
+src/services/render.service.ts (extend)
 src/worker.ts
-src/tools/render.ts  (extend)
-src/tools/choreography.ts
+src/tools/render.ts (extend)
 ```
 
 ---
 
-## Milestone 6: Research & Red Team (Week 9, ~9h)
-
-**Goal:** Research merging and red-team consensus matrix working. Full "Full AI" pipeline end-to-end.
-
-**Success criteria:** Run the full "Full AI" pipeline from ideation to final MP4.
-
-### Deliverables
-
-- [ ] merge_research service: 6 raw files → deduplicated, confidence-scored research.json
-- [ ] get_research: full and summary formats
-- [ ] merge_red_team service: consensus matrix from 4 LLM responses
-- [ ] finalize_script service: validate script structure, chapter count, word count, estimated duration
-- [ ] MCP tools: merge_research, get_research, merge_red_team, finalize_script
-
-### Files
-
-```
-src/services/research.service.ts
-src/services/redteam.service.ts
-src/services/script.service.ts
-src/tools/research.ts
-src/tools/script.ts
-```
-
----
-
-## Milestone 7: Plugin Release (Week 10, ~10h)
+## Phase 8: Plugin Release (Weeks 9–10, ~10h)
 
 **Goal:** Packaged, installable MCP plugin with documentation. Beta launch.
 
@@ -234,11 +270,13 @@ src/tools/script.ts
 
 ---
 
-## Milestone 8: Vidsure Studio (Post-launch, TBD)
+## Phase 9: Vidsure Studio (Post-launch, TBD)
 
 **Goal:** Full web application with visual dashboard and Chrome extension.
 
 **Prerequisite:** Validated product-market fit from MCP plugin.
+
+**Tables added:** channel_learnings (1 table)
 
 ### Deliverables
 
@@ -252,17 +290,18 @@ src/tools/script.ts
 
 ## Timeline Summary
 
-| Milestone | Duration | Hours | Cumulative |
-|-----------|----------|-------|------------|
-| M1: Foundation | Weeks 1–2 | ~18h | Week 2 |
-| M2: Component Engine | Weeks 3–4 | ~24h | Week 4 |
-| M3: Audio Pipeline | Week 5 | ~9h | Week 5 |
-| M4: B-Roll Pipeline | Weeks 5–6 | ~13h | Week 6 |
-| M5: Full Render | Weeks 7–8 | ~18h | Week 8 |
-| M6: Research & Red Team | Week 9 | ~9h | Week 9 |
-| M7: Plugin Release | Week 10 | ~10h | Week 10 |
-| **Total (MCP Plugin)** | **10 weeks** | **~101h** | **~2.5 months** |
-| M8: Studio | Post-launch | TBD | Revenue-driven |
+| Phase | Duration | Hours | Cumulative |
+|-------|----------|-------|------------|
+| Phase 1: Foundation | Weeks 1–2 | ~18h | Week 2 |
+| Phase 2: Research & Debate | Week 3 | ~9h | Week 3 |
+| Phase 3: Scripting | Weeks 3–4 | ~9h | Week 4 |
+| Phase 4: Component Engine | Weeks 4–5 | ~24h | Week 5 |
+| Phase 5: Audio Pipeline | Week 6 | ~9h | Week 6 |
+| Phase 6: Choreography & B-Roll | Weeks 6–7 | ~13h | Week 7 |
+| Phase 7: Full Render | Weeks 7–8 | ~18h | Week 8 |
+| Phase 8: Plugin Release | Weeks 9–10 | ~10h | Week 10 |
+| **Total (MCP Plugin)** | **10 weeks** | **~110h** | **~2.5 months** |
+| Phase 9: Studio | Post-launch | TBD | Revenue-driven |
 
 ---
 
@@ -282,6 +321,7 @@ vidsure-mcp/
     worker.ts               ← RabbitMQ consumer entry point
     config/
       index.ts              ← env vars, S3 config, API keys
+      stages.ts             ← STAGE_SEQUENCES constants
     tools/                  ← MCP tool handlers (~10 lines each)
       session.ts
       channel.ts
