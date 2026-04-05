@@ -192,6 +192,7 @@ These are hard rules. No exceptions without explicit user permission.
 - **Modify CLAUDE.md or PLAN.md** — these are source-of-truth docs, ask first
 - **Modify Notion pages** — read-only reference, never write to them
 - **Modify plugins** — never modify Forge or any plugin config without explicit permission
+- **Files outside project directory** — never create, edit, or delete files outside `/Users/claw/Work/vidsure-mcp/` without explicit permission
 
 ### Code Conventions
 - **ESLint:** `@antfu/eslint-config`
