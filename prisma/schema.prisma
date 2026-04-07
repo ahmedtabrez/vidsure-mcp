@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SessionMode {
+  FULL_AI
+  SCRIPT_IN
+  VOICEOVER_IN
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  FAILED
+  ARCHIVED
+}
+
+enum StageStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+  FAILED
+}
+
+model Channel {
+  id                String    @id @default(uuid()) @db.Uuid
+  slug              String    @unique
+  name              String
+  description       String?
+  youtubeChannelId  String?   @map("youtube_channel_id")
+  youtubeHandle     String?   @map("youtube_handle")
+  voiceoverConfig   Json?     @map("voiceover_config") @db.JsonB
+  styleConfig       Json?     @map("style_config") @db.JsonB
+  apiKeys           Json?     @map("api_keys") @db.JsonB
+  persona           Json?     @map("persona") @db.JsonB
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  sessions Session[]
+
+  @@map("channels")
+}
+
+model Session {
+  id             String        @id @default(uuid()) @db.Uuid
+  channelId      String        @map("channel_id") @db.Uuid
+  topic          String
+  mode           SessionMode
+  status         SessionStatus @default(ACTIVE)
+  currentStageId String?       @map("current_stage_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  channel      Channel        @relation(fields: [channelId], references: [id])
+  currentStage SessionStage?  @relation("CurrentStage", fields: [currentStageId], references: [id])
+  stages       SessionStage[] @relation("SessionStages")
+  history      SessionHistory[]
+
+  @@index([channelId])
+  @@index([status])
+  @@map("sessions")
+}
+
+model SessionStage {
+  id          String      @id @default(uuid()) @db.Uuid
+  sessionId   String      @map("session_id") @db.Uuid
+  stageName   String      @map("stage_name")
+  status      StageStatus @default(PENDING)
+  startedAt   DateTime?   @map("started_at") @db.Timestamptz
+  completedAt DateTime?   @map("completed_at") @db.Timestamptz
+  message     String?
+
+  session          Session   @relation("SessionStages", fields: [sessionId], references: [id])
+  currentOfSession Session[] @relation("CurrentStage")
+
+  @@unique([sessionId, stageName])
+  @@index([sessionId])
+  @@map("session_stages")
+}
+
+model SessionHistory {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  event     String
+  stageName String?  @map("stage_name")
+  detail    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  session Session @relation(fields: [sessionId], references: [id])
+
+  @@index([sessionId, createdAt])
+  @@map("session_history")
+}
