@@ -31,9 +31,9 @@
 - [ ] Prisma schema: channels (with JSONB configs + persona), sessions, session_stages, session_history
 - [ ] Config loader (Zod-validated env vars, fail fast on startup)
 - [ ] S3 client wrapper (MinIO local, B2 prod)
-- [ ] Session service: create, get, update_stage, validate_stage, history logging
-- [ ] Channel service: get_config, list_channels
-- [ ] MCP tool handlers: create_session, get_session, update_stage, validate_stage, get_channel_config, list_channels
+- [ ] Session service: create, get, getCurrentStage, list, startNextStage, abortCurrentStage, retryCurrentStage (idempotent), restartFromStage (idempotent), validateStage, archive, markStageInProgress (internal), markStageCompleted (internal)
+- [ ] Channel service: getConfig, list
+- [ ] MCP tools (13): create_session, get_session, get_current_stage, list_sessions, start_next_stage, abort_current_stage, retry_current_stage, restart_from_stage, validate_stage, archive_session, get_channel_config, list_channels, get_server_status
 - [ ] MCP server entry point
 - [ ] Docker Compose: MinIO + Postgres + RabbitMQ (full from day one)
 - [ ] Prisma seed: AcrossMinds test channel
@@ -52,6 +52,7 @@ src/services/session.service.ts
 src/services/channel.service.ts
 src/tools/session.ts
 src/tools/channel.ts
+src/tools/server.ts
 ```
 
 ---

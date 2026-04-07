@@ -109,8 +109,8 @@ export const STAGE_SEQUENCES = {
 2. LLM does creative work for the current stage. Service tools (in later phases) internally mark stages `in_progress` on first call and `completed` on success.
 3. `start_next_stage({ session_id })` — advances to the next stage in the sequence. Validates current stage is completed. Looks up `STAGE_SEQUENCES`, sets next stage to `in_progress`, updates `current_stage_id`, logs to history.
 4. `abort_current_stage({ session_id, reason })` — marks the current stage as `failed`, logs the reason to history.
-5. `retry_current_stage({ session_id, reason? })` — resets current stage to `in_progress` (from `completed`, `failed`, or `skipped`), logs `stage_retried` with reason to history. Throws if stage is `in_progress` or `pending`. Use cases: user feedback is negative, critic requests revision, LLM wants another pass.
-6. `restart_from_stage({ session_id, stage_name, reason? })` — resets the target stage to `in_progress` and all subsequent stages to `pending`, updates `current_stage_id`, logs `restarted_from` to history. Use case: "redo everything from scripting."
+5. `retry_current_stage({ session_id, reason? })` — resets current stage to `in_progress` (from `completed`, `failed`, or `skipped`), logs `stage_retried` with reason to history. Idempotent: if stage is already `in_progress`, returns success without re-logging. Throws only if stage is `pending`. Use cases: user feedback is negative, critic requests revision, LLM wants another pass.
+6. `restart_from_stage({ session_id, stage_name, reason? })` — resets the target stage to `in_progress` and all subsequent stages to `pending`, updates `current_stage_id`, logs `restarted_from` to history. Idempotent: if already at the target stage and it's `in_progress`, returns success. Use case: "redo everything from scripting."
 7. `validate_stage({ session_id, stage })` — checks required data exists for the stage (Postgres rows, S3 media)
 6. `get_session({ session_id })` — returns full state: session fields + all stage statuses + current stage name (joined through FK)
 
@@ -154,8 +154,8 @@ export const STAGE_SEQUENCES = {
 - `list(filters?)` — lists sessions, optionally filtered by channel_slug and/or status
 - `startNextStage(sessionId)` — validates current stage is completed, looks up next in `STAGE_SEQUENCES`, sets it to `in_progress`, updates `current_stage_id`, logs history. Throws if current stage is still `in_progress` or `pending`.
 - `abortCurrentStage(sessionId, reason)` — marks current stage as `failed`, logs reason to history. Does not advance — LLM decides whether to retry or skip.
-- `retryCurrentStage(sessionId, reason?)` — resets current stage to `in_progress` (from `completed`, `failed`, or `skipped`), logs `stage_retried` with reason. Throws if stage is `in_progress` or `pending`.
-- `restartFromStage(sessionId, stageName, reason?)` — resets target stage to `in_progress`, all subsequent stages to `pending`, updates `current_stage_id`, logs `restarted_from`. Uses `STAGE_SEQUENCES` to determine which stages come after.
+- `retryCurrentStage(sessionId, reason?)` — resets current stage to `in_progress` (from `completed`, `failed`, or `skipped`), logs `stage_retried` with reason. Idempotent: if already `in_progress`, returns success silently. Throws only if `pending`.
+- `restartFromStage(sessionId, stageName, reason?)` — resets target stage to `in_progress`, all subsequent stages to `pending`, updates `current_stage_id`, logs `restarted_from`. Idempotent: if already at target stage in `in_progress`, returns success. Uses `STAGE_SEQUENCES` to determine which stages come after.
 - `archive(sessionId)` — sets session status to `archived`, logs to history
 - `markStageInProgress(sessionId, stageName)` — called internally by service tools when a stage's first operation begins. Not exposed as MCP tool.
 - `markStageCompleted(sessionId, stageName)` — called internally by service tools on success. Not exposed as MCP tool.

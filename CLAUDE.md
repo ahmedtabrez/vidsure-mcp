@@ -193,6 +193,7 @@ These are hard rules. No exceptions without explicit user permission.
 - **Modify Notion pages** — read-only reference, never write to them
 - **Modify plugins** — never modify Forge or any plugin config without explicit permission
 - **Files outside project directory** — never create, edit, or delete files outside `/Users/claw/Work/vidsure-mcp/` without explicit permission
+- **Challenges ≠ change requests** — when the user questions a design decision, explain the reasoning first. Only make changes after explicit confirmation. A question is a discussion, not an instruction.
 
 ### Code Conventions
 - **ESLint:** `@antfu/eslint-config`
