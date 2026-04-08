@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Vidsure MCP server — stateful video production backend",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "dev:inspect": "npx @modelcontextprotocol/inspector npx tsx src/index.ts",
+    "dev": "fastmcp dev -w src/index.ts",
+    "dev:inspect": "fastmcp inspect src/index.ts",
     "build": "tsc",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
