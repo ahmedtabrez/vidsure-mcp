@@ -32,13 +32,13 @@ export function registerSessionTools(server: McpServer) {
   )
 
   server.tool(
-    'get_current_stage',
-    'Get the current stage of a session',
+    'get_session_status',
+    'Get current status of all stages in a session',
     {
       session_id: z.string().uuid(),
     },
     async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.getCurrentStage(params.session_id)) }],
+      content: [{ type: 'text', text: JSON.stringify(await sessionService.getSessionStatus(params.session_id)) }],
     }),
   )
 
@@ -58,62 +58,40 @@ export function registerSessionTools(server: McpServer) {
   )
 
   server.tool(
-    'start_next_stage',
-    'Start the next stage in a session',
+    'submit_stage_output',
+    'Submit the output of a stage. MCP validates stage order — rejects if out of sequence.',
     {
       session_id: z.string().uuid(),
+      stage: z.string(),
+      payload: z.any(),
     },
     async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.startNextStage(params.session_id)) }],
+      content: [{ type: 'text', text: JSON.stringify(await sessionService.saveStageOutput(params.session_id, params.stage, params.payload)) }],
     }),
   )
 
   server.tool(
-    'abort_current_stage',
-    'Abort the current stage with a reason',
-    {
-      session_id: z.string().uuid(),
-      reason: z.string(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.abortCurrentStage(params.session_id, params.reason)) }],
-    }),
-  )
-
-  server.tool(
-    'retry_current_stage',
-    'Retry the current stage',
-    {
-      session_id: z.string().uuid(),
-      reason: z.string().optional(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.retryCurrentStage(params.session_id, params.reason)) }],
-    }),
-  )
-
-  server.tool(
-    'restart_from_stage',
-    'Restart session from a specific stage',
-    {
-      session_id: z.string().uuid(),
-      stage_name: z.string(),
-      reason: z.string().optional(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.restartFromStage(params.session_id, params.stage_name, params.reason)) }],
-    }),
-  )
-
-  server.tool(
-    'validate_stage',
-    'Validate a stage has required artifacts',
+    'get_stage_output',
+    'Retrieve the saved output of a previously completed stage',
     {
       session_id: z.string().uuid(),
       stage: z.string(),
     },
     async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.validateStage(params.session_id, params.stage)) }],
+      content: [{ type: 'text', text: JSON.stringify(await sessionService.getStageOutput(params.session_id, params.stage)) }],
+    }),
+  )
+
+  server.tool(
+    'repeat_from',
+    'Go back to a stage and redo from there. Resets target and all subsequent stages.',
+    {
+      session_id: z.string().uuid(),
+      stage: z.string(),
+      reason: z.string().optional(),
+    },
+    async params => ({
+      content: [{ type: 'text', text: JSON.stringify(await sessionService.repeatFrom(params.session_id, params.stage, params.reason)) }],
     }),
   )
 

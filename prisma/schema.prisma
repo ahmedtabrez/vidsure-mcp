@@ -21,10 +21,7 @@ enum SessionStatus {
 
 enum StageStatus {
   PENDING
-  IN_PROGRESS
   COMPLETED
-  SKIPPED
-  FAILED
 }
 
 model Channel {
@@ -71,6 +68,7 @@ model SessionStage {
   sessionId   String      @map("session_id") @db.Uuid
   stageName   String      @map("stage_name")
   status      StageStatus @default(PENDING)
+  output      Json?       @db.JsonB
   startedAt   DateTime?   @map("started_at") @db.Timestamptz
   completedAt DateTime?   @map("completed_at") @db.Timestamptz
   message     String?
