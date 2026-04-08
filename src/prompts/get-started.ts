@@ -1,11 +1,10 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { FastMCP } from 'fastmcp'
 
-export function registerPrompts(server: McpServer) {
-  server.registerPrompt(
-    'get_started',
-    { description: 'Kickstart a video production workflow — explains available tools, stages, and how to begin' },
-    async () => ({
-      description: 'Vidsure MCP — Video Production Workflow',
+export function registerPrompts(server: FastMCP) {
+  server.addPrompt({
+    name: 'get_started',
+    description: 'Kickstart a video production workflow — explains available tools, stages, and how to begin',
+    load: async () => ({
       messages: [
         {
           role: 'assistant' as const,
@@ -41,14 +40,12 @@ The pipeline has stages that must be completed in order. For each stage, you do 
 
 1. **IDEATION** — Generate video topic ideas based on channel persona and trends
 2. **RESEARCH** — Deep research on the chosen topic, gather sources and evidence
-3. **DEBATE** — Challenge the research from multiple angles, strengthen arguments
-4. **SCRIPT** — Write the full video script with narration
-5. **RED_TEAM** — Adversarial review of the script for factual accuracy and engagement
-6. **VOICEOVER** — (Server-driven) Generate audio from the approved script
-7. **TRANSCRIPTION** — (Server-driven) Word-level transcript from the audio
-8. **CHOREOGRAPHY** — Visual choreography — map components to the transcript timeline
-9. **BROLL** — Source and assign b-roll footage to visual cues
-10. **RENDER** — (Server-driven) Produce the final video
+3. **SCRIPT** — Write the full video script with narration
+4. **VOICEOVER** — (Server-driven) Generate audio from the approved script
+5. **TRANSCRIPTION** — (Server-driven) Word-level transcript from the audio
+6. **CHOREOGRAPHY** — Visual choreography — map components to the transcript timeline
+7. **BROLL** — Source and assign b-roll footage to visual cues
+8. **RENDER** — (Server-driven) Produce the final video
 
 ## How to Begin
 
@@ -63,5 +60,5 @@ The server will reject any out-of-order submissions. If you need to redo a stage
         },
       ],
     }),
-  )
+  })
 }

@@ -1,108 +1,92 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { FastMCP } from 'fastmcp'
 import { z } from 'zod'
 import { sessionService } from '../services/session.service.js'
 
-export function registerSessionTools(server: McpServer) {
-  server.tool(
-    'create_session',
-    'Create a new video production session',
-    {
+export function registerSessionTools(server: FastMCP) {
+  server.addTool({
+    name: 'create_session',
+    description: 'Create a new video production session',
+    parameters: z.object({
       channel_slug: z.string(),
       topic: z.string(),
       mode: z.enum(['FULL_AI', 'SCRIPT_IN', 'VOICEOVER_IN']),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.create({
-        channelSlug: params.channel_slug,
-        topic: params.topic,
-        mode: params.mode,
-      })) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.create({
+      channelSlug: params.channel_slug,
+      topic: params.topic,
+      mode: params.mode,
+    })),
+  })
 
-  server.tool(
-    'get_session',
-    'Get session details by ID',
-    {
+  server.addTool({
+    name: 'get_session',
+    description: 'Get session details by ID',
+    parameters: z.object({
       session_id: z.string().uuid(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.get(params.session_id)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.get(params.session_id)),
+  })
 
-  server.tool(
-    'get_session_status',
-    'Get current status of all stages in a session',
-    {
+  server.addTool({
+    name: 'get_session_status',
+    description: 'Get current status of all stages in a session',
+    parameters: z.object({
       session_id: z.string().uuid(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.getSessionStatus(params.session_id)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.getSessionStatus(params.session_id)),
+  })
 
-  server.tool(
-    'list_sessions',
-    'List sessions with optional filters',
-    {
+  server.addTool({
+    name: 'list_sessions',
+    description: 'List sessions with optional filters',
+    parameters: z.object({
       channel_slug: z.string().optional(),
       status: z.enum(['ACTIVE', 'COMPLETED', 'FAILED', 'ARCHIVED']).optional(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.list({
-        channelSlug: params.channel_slug,
-        status: params.status,
-      })) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.list({
+      channelSlug: params.channel_slug,
+      status: params.status,
+    })),
+  })
 
-  server.tool(
-    'submit_stage_output',
-    'Submit the output of a stage. MCP validates stage order — rejects if out of sequence.',
-    {
+  server.addTool({
+    name: 'submit_stage_output',
+    description: 'Submit the output of a stage. MCP validates stage order — rejects if out of sequence.',
+    parameters: z.object({
       session_id: z.string().uuid(),
       stage: z.string(),
       payload: z.any(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.saveStageOutput(params.session_id, params.stage, params.payload)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.saveStageOutput(params.session_id, params.stage, params.payload)),
+  })
 
-  server.tool(
-    'get_stage_output',
-    'Retrieve the saved output of a previously completed stage',
-    {
+  server.addTool({
+    name: 'get_stage_output',
+    description: 'Retrieve the saved output of a previously completed stage',
+    parameters: z.object({
       session_id: z.string().uuid(),
       stage: z.string(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.getStageOutput(params.session_id, params.stage)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.getStageOutput(params.session_id, params.stage)),
+  })
 
-  server.tool(
-    'repeat_from',
-    'Go back to a stage and redo from there. Resets target and all subsequent stages.',
-    {
+  server.addTool({
+    name: 'repeat_from',
+    description: 'Go back to a stage and redo from there. Resets target and all subsequent stages.',
+    parameters: z.object({
       session_id: z.string().uuid(),
       stage: z.string(),
       reason: z.string().optional(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.repeatFrom(params.session_id, params.stage, params.reason)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.repeatFrom(params.session_id, params.stage, params.reason)),
+  })
 
-  server.tool(
-    'archive_session',
-    'Archive a session',
-    {
+  server.addTool({
+    name: 'archive_session',
+    description: 'Archive a session',
+    parameters: z.object({
       session_id: z.string().uuid(),
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.archive(params.session_id)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await sessionService.archive(params.session_id)),
+  })
 }

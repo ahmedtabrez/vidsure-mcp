@@ -1,13 +1,14 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { FastMCP } from 'fastmcp'
+import { z } from 'zod'
 import { prisma } from '../lib/prisma.js'
 import { checkConnection } from '../lib/s3.js'
 
-export function registerServerTools(server: McpServer) {
-  server.tool(
-    'get_server_status',
-    'Check server health: database, S3, and environment',
-    {},
-    async () => {
+export function registerServerTools(server: FastMCP) {
+  server.addTool({
+    name: 'get_server_status',
+    description: 'Check server health: database, S3, and environment',
+    parameters: z.object({}),
+    execute: async () => {
       let db: { ok: boolean, error?: string }
       try {
         await prisma.$queryRaw`SELECT 1`
@@ -19,17 +20,12 @@ export function registerServerTools(server: McpServer) {
 
       const s3 = await checkConnection()
 
-      return {
-        content: [{
-          type: 'text',
-          text: JSON.stringify({
-            db,
-            s3,
-            env: { ok: true },
-            timestamp: new Date().toISOString(),
-          }),
-        }],
-      }
+      return JSON.stringify({
+        db,
+        s3,
+        env: { ok: true },
+        timestamp: new Date().toISOString(),
+      })
     },
-  )
+  })
 }

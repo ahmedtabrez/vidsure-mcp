@@ -1,25 +1,21 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { FastMCP } from 'fastmcp'
 import { z } from 'zod'
 import { channelService } from '../services/channel.service.js'
 
-export function registerChannelTools(server: McpServer) {
-  server.tool(
-    'get_channel_config',
-    'Get channel configuration by slug',
-    {
+export function registerChannelTools(server: FastMCP) {
+  server.addTool({
+    name: 'get_channel_config',
+    description: 'Get channel configuration by slug',
+    parameters: z.object({
       channel_slug: z.string(),
-    },
-    async (params) => ({
-      content: [{ type: 'text', text: JSON.stringify(await channelService.getConfig(params.channel_slug)) }],
     }),
-  )
+    execute: async params => JSON.stringify(await channelService.getConfig(params.channel_slug)),
+  })
 
-  server.tool(
-    'list_channels',
-    'List all available channels',
-    {},
-    async () => ({
-      content: [{ type: 'text', text: JSON.stringify(await channelService.list()) }],
-    }),
-  )
+  server.addTool({
+    name: 'list_channels',
+    description: 'List all available channels',
+    parameters: z.object({}),
+    execute: async () => JSON.stringify(await channelService.list()),
+  })
 }
