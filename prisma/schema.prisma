@@ -29,12 +29,12 @@ model Channel {
   slug              String    @unique
   name              String
   description       String?
-  youtubeChannelId  String?   @map("youtube_channel_id")
-  youtubeHandle     String?   @map("youtube_handle")
+  handle            String?
   voiceoverConfig   Json?     @map("voiceover_config") @db.JsonB
   styleConfig       Json?     @map("style_config") @db.JsonB
   apiKeys           Json?     @map("api_keys") @db.JsonB
   persona           Json?     @map("persona") @db.JsonB
+  strategy          Json?     @map("strategy") @db.JsonB
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 

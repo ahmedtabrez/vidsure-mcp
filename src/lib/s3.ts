@@ -44,7 +44,7 @@ export async function ensureSessionDirectory(sessionId: string): Promise<string>
   return key
 }
 
-export async function putObject(key: string, data: Buffer | string): Promise<void> {
+export async function putObject(key: string, data: globalThis.Buffer | string): Promise<void> {
   await ensureBucket()
   await s3.send(new PutObjectCommand({
     Bucket: config.S3_BUCKET,

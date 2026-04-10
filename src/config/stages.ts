@@ -1,10 +1,13 @@
+export const OPTIONAL_STAGES = new Set([
+  'SCRIPT_REVIEW',
+])
+
 export const STAGE_SEQUENCES = {
   FULL_AI: [
     'IDEATION',
     'RESEARCH',
-    'DEBATE',
     'SCRIPT',
-    'RED_TEAM',
+    'SCRIPT_REVIEW',
     'VOICEOVER',
     'TRANSCRIPTION',
     'CHOREOGRAPHY',
@@ -46,4 +49,8 @@ export function getNextStage(mode: SessionMode, currentStage: string): string | 
 export function getStageIndex(mode: SessionMode, stageName: string): number {
   const stages = STAGE_SEQUENCES[mode] as readonly string[]
   return stages.indexOf(stageName)
+}
+
+export function isOptionalStage(stageName: string): boolean {
+  return OPTIONAL_STAGES.has(stageName)
 }
