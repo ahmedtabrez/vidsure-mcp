@@ -90,17 +90,31 @@ Defined in `src/config/stages.ts`, not a database table. Adding a stage requires
 ```typescript
 export const STAGE_SEQUENCES = {
   full_ai: [
-    'ideating', 'researching', 'debating', 'scripting',
-    'red_teaming', 'voiceover', 'transcribing',
-    'choreographing', 'broll', 'rendering'
+    'ideating',
+    'researching',
+    'debating',
+    'scripting',
+    'red_teaming',
+    'voiceover',
+    'transcribing',
+    'choreographing',
+    'broll',
+    'rendering'
   ],
   script_in: [
-    'voiceover', 'transcribing', 'choreographing', 'broll', 'rendering'
+    'voiceover',
+    'transcribing',
+    'choreographing',
+    'broll',
+    'rendering'
   ],
   voiceover_in: [
-    'transcribing', 'choreographing', 'broll', 'rendering'
+    'transcribing',
+    'choreographing',
+    'broll',
+    'rendering'
   ],
-} as const;
+} as const
 ```
 
 ## Session Lifecycle
@@ -179,7 +193,7 @@ const envSchema = z.object({
   S3_BUCKET: z.string().default('vidsure-sessions'),
   S3_REGION: z.string().default('us-east-1'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-});
+})
 ```
 
 ## S3 Client (`src/lib/s3.ts`)
@@ -202,14 +216,14 @@ Full from day one: MinIO + Postgres + RabbitMQ. RabbitMQ is unused until Phase 7
 services:
   minio:
     image: minio/minio
-    ports: ["9000:9000", "9001:9001"]
+    ports: ['9000:9000', '9001:9001']
     command: server /data --console-address ":9001"
   postgres:
     image: postgres:16
-    ports: ["5432:5432"]
+    ports: ['5432:5432']
   rabbitmq:
     image: rabbitmq:3-management
-    ports: ["5672:5672", "15672:15672"]
+    ports: ['5672:5672', '15672:15672']
 ```
 
 Local dev uses PGlite (in-process, zero Docker dependency for Postgres). Docker Compose is for integration testing and when you want the full stack.

@@ -149,7 +149,7 @@ services:
     image: postgres:16
     container_name: vidsure-postgres
     ports:
-      - "5432:5432"
+      - '5432:5432'
     environment:
       POSTGRES_USER: vidsure
       POSTGRES_PASSWORD: vidsure
@@ -157,7 +157,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vidsure"]
+      test: [CMD-SHELL, pg_isready -U vidsure]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -166,8 +166,8 @@ services:
     image: minio/minio
     container_name: vidsure-minio
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - '9000:9000'
+      - '9001:9001'
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
@@ -175,7 +175,7 @@ services:
     volumes:
       - miniodata:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: [CMD, mc, ready, local]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -184,15 +184,15 @@ services:
     image: rabbitmq:3-management
     container_name: vidsure-rabbitmq
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - '5672:5672'
+      - '15672:15672'
     environment:
       RABBITMQ_DEFAULT_USER: vidsure
       RABBITMQ_DEFAULT_PASS: vidsure
     volumes:
       - rabbitmqdata:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
       interval: 10s
       timeout: 10s
       retries: 5
@@ -923,7 +923,7 @@ export function registerChannelTools(server: McpServer) {
     {
       channel_slug: z.string(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await channelService.getConfig(params.channel_slug)) }],
     }),
   )
@@ -984,9 +984,9 @@ Write to `/Users/claw/Work/vidsure-mcp/src/services/session.service.ts`:
 
 ```typescript
 import type { SessionMode, SessionStatus } from '@prisma/client'
+import { getStagesForMode } from '../config/stages.js'
 import { prisma } from '../lib/prisma.js'
 import { ensureSessionDirectory } from '../lib/s3.js'
-import { getStagesForMode } from '../config/stages.js'
 
 export const sessionService = {
   async create(params: { channel_slug: string, topic: string, mode: SessionMode }) {
@@ -1748,7 +1748,7 @@ export function registerSessionTools(server: McpServer) {
       topic: z.string(),
       mode: z.enum(['full_ai', 'script_in', 'voiceover_in']),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.create(params)) }],
     }),
   )
@@ -1759,7 +1759,7 @@ export function registerSessionTools(server: McpServer) {
     {
       session_id: z.string().uuid(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.get(params.session_id)) }],
     }),
   )
@@ -1770,7 +1770,7 @@ export function registerSessionTools(server: McpServer) {
     {
       session_id: z.string().uuid(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.getCurrentStage(params.session_id)) }],
     }),
   )
@@ -1782,7 +1782,7 @@ export function registerSessionTools(server: McpServer) {
       channel_slug: z.string().optional(),
       status: z.enum(['active', 'completed', 'failed', 'archived']).optional(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.list(params)) }],
     }),
   )
@@ -1793,7 +1793,7 @@ export function registerSessionTools(server: McpServer) {
     {
       session_id: z.string().uuid(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.startNextStage(params.session_id)) }],
     }),
   )
@@ -1805,7 +1805,7 @@ export function registerSessionTools(server: McpServer) {
       session_id: z.string().uuid(),
       reason: z.string(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.abortCurrentStage(params.session_id, params.reason)) }],
     }),
   )
@@ -1817,7 +1817,7 @@ export function registerSessionTools(server: McpServer) {
       session_id: z.string().uuid(),
       reason: z.string().optional(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.retryCurrentStage(params.session_id, params.reason)) }],
     }),
   )
@@ -1830,7 +1830,7 @@ export function registerSessionTools(server: McpServer) {
       stage_name: z.string(),
       reason: z.string().optional(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.restartFromStage(params.session_id, params.stage_name, params.reason)) }],
     }),
   )
@@ -1842,7 +1842,7 @@ export function registerSessionTools(server: McpServer) {
       session_id: z.string().uuid(),
       stage: z.string(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.validateStage(params.session_id, params.stage)) }],
     }),
   )
@@ -1853,7 +1853,7 @@ export function registerSessionTools(server: McpServer) {
     {
       session_id: z.string().uuid(),
     },
-    async (params) => ({
+    async params => ({
       content: [{ type: 'text', text: JSON.stringify(await sessionService.archive(params.session_id)) }],
     }),
   )
@@ -1956,12 +1956,12 @@ git commit -m "Task 13: Server health check tool — DB, S3, env status"
 Write to `/Users/claw/Work/vidsure-mcp/src/index.ts`:
 
 ```typescript
-import 'dotenv/config'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { registerChannelTools } from './tools/channel.js'
 import { registerServerTools } from './tools/server.js'
 import { registerSessionTools } from './tools/session.js'
+import 'dotenv/config'
 
 const server = new McpServer({
   name: 'vidsure',

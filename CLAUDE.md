@@ -30,43 +30,43 @@ Every tool handler follows this exact pattern. No exceptions:
 
 ```typescript
 // src/tools/session.ts
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
-import { sessionService } from '../services/session.service.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { z } from 'zod'
+import { sessionService } from '../services/session.service.js'
 
 export function registerSessionTools(server: McpServer) {
   server.tool(
-    "create_session",
-    "Create a new video production session",
+    'create_session',
+    'Create a new video production session',
     {
       channel_slug: z.string(),
       topic: z.string(),
-      mode: z.enum(["full-ai", "script-in", "voiceover-in"])
+      mode: z.enum(['full-ai', 'script-in', 'voiceover-in'])
     },
-    async (params) => ({
-      content: [{ type: "text", text: JSON.stringify(await sessionService.create(params)) }]
+    async params => ({
+      content: [{ type: 'text', text: JSON.stringify(await sessionService.create(params)) }]
     })
-  );
+  )
 }
 ```
 
 And `src/index.ts` wires them:
 
 ```typescript
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { registerSessionTools } from './tools/session.js';
-import { registerChannelTools } from './tools/channel.js';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { registerChannelTools } from './tools/channel.js'
+import { registerSessionTools } from './tools/session.js'
 // ... all tool registrations
 
-const server = new McpServer({ name: "vidsure", version: "1.0.0" });
+const server = new McpServer({ name: 'vidsure', version: '1.0.0' })
 
-registerSessionTools(server);
-registerChannelTools(server);
+registerSessionTools(server)
+registerChannelTools(server)
 // ... register all
 
-const transport = new StdioServerTransport();
-await server.connect(transport);
+const transport = new StdioServerTransport()
+await server.connect(transport)
 ```
 
 ## Existing Component Reference Files
