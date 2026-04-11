@@ -1,4 +1,4 @@
-import type { SessionMode, SessionStatus } from '@prisma/client'
+import type { SessionMode, SessionStatus, VideoFormat } from '@prisma/client'
 import { Prisma } from '@prisma/client'
 import { getStageIndex, getStagesForMode } from '../config/stages.js'
 import { prisma } from '../lib/prisma.js'
@@ -6,10 +6,11 @@ import { ensureSessionDirectory } from '../lib/s3.js'
 import { normalizeSlug } from './channel.service.js'
 
 export const sessionService = {
-  async create({ channelSlug, topic, perspective, mode }: {
+  async create({ channelSlug, topic, perspective, format, mode }: {
     channelSlug: string
     topic: string
     perspective?: Record<string, unknown>
+    format?: VideoFormat
     mode: SessionMode
   }) {
     const slug = normalizeSlug(channelSlug)
@@ -29,6 +30,7 @@ export const sessionService = {
           channelId: channel.id,
           topic,
           perspective: perspective as Prisma.InputJsonValue ?? Prisma.DbNull,
+          format: format ?? 'LONG',
           mode,
           status: 'ACTIVE',
           stages: {

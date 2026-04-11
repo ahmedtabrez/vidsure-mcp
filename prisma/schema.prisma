@@ -12,6 +12,11 @@ enum SessionMode {
   VOICEOVER_IN
 }
 
+enum VideoFormat {
+  SHORT
+  LONG
+}
+
 enum SessionStatus {
   ACTIVE
   COMPLETED
@@ -48,6 +53,7 @@ model Session {
   channelId      String        @map("channel_id") @db.Uuid
   topic          String
   perspective    Json?         @db.JsonB
+  format         VideoFormat   @default(LONG)
   mode           SessionMode
   status         SessionStatus @default(ACTIVE)
   currentStageId String?       @map("current_stage_id") @db.Uuid

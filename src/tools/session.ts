@@ -9,6 +9,7 @@ export function registerSessionTools(server: FastMCP) {
     parameters: z.object({
       channel_slug: z.string(),
       topic: z.string(),
+      format: z.enum(['SHORT', 'LONG']).default('LONG').describe('SHORT = up to 3 min, LONG = no limit'),
       mode: z.enum(['FULL_AI', 'SCRIPT_IN', 'VOICEOVER_IN']),
       perspective: z.object({
         stance: z.string().describe('User\'s position on the topic'),
@@ -21,6 +22,7 @@ export function registerSessionTools(server: FastMCP) {
       channelSlug: params.channel_slug,
       topic: params.topic,
       perspective: params.perspective,
+      format: params.format,
       mode: params.mode,
     })),
   })
