@@ -1,6 +1,6 @@
 import { FastMCP } from 'fastmcp'
 
-import { registerPrompts } from './prompts/get-started.js'
+import { registerGetStarted } from './prompts/get-started.js'
 import { registerChannelTools } from './tools/channel.js'
 import { registerServerTools } from './tools/server.js'
 import { registerSessionTools } from './tools/session.js'
@@ -13,6 +13,6 @@ const server = new FastMCP({
 registerSessionTools(server)
 registerChannelTools(server)
 registerServerTools(server)
-registerPrompts(server)
+registerGetStarted(server)
 
 server.start({ transportType: 'stdio' })

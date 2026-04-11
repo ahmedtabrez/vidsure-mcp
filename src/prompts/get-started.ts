@@ -1,16 +1,12 @@
 import type { FastMCP } from 'fastmcp'
+import { z } from 'zod'
 
-export function registerPrompts(server: FastMCP) {
-  server.addPrompt({
+export function registerGetStarted(server: FastMCP) {
+  server.addTool({
     name: 'get_started',
-    description: 'Kickstart a video production workflow — guides through channel setup, ideation, and session creation',
-    load: async () => ({
-      messages: [
-        {
-          role: 'assistant' as const,
-          content: {
-            type: 'text' as const,
-            text: `You are connected to the Vidsure MCP server — a video production pipeline.
+    description: 'Call this FIRST before any other Vidsure tool. Returns the complete workflow instructions for video creation.',
+    parameters: z.object({}),
+    execute: async () => `You are connected to the Vidsure MCP server — a video production pipeline.
 
 **IMPORTANT: Always ask ONE question at a time. Never list multiple questions in a single message. Wait for the user's answer before asking the next question. This applies to every step below.**
 
@@ -48,10 +44,11 @@ Once a topic is selected, ask questions to understand the user's stance. This sh
 
 Questions to explore in sequence:
 1. First ask: What is your position on this topic?
-2. Then ask: What angle — analytical, emotional, provocative, educational?
-3. Then ask: What key points MUST be covered?
-4. Then ask: Anything you want to AVOID?
-5. Then ask: Short-form (up to 3 min) or long-form?
+2. Then ask: Why do you feel that way? What evidence, experience, or logic supports your stance?
+3. Then ask: What tone — analytical, emotional, provocative, educational?
+4. Then ask: What key points MUST be covered?
+5. Then ask: Anything you want to AVOID?
+6. Then ask: Short-form (up to 3 min) or long-form?
 
 Each of these is a SEPARATE message. Do not combine them.
 
@@ -62,14 +59,15 @@ Each of these is a SEPARATE message. Do not combine them.
 Once you have:
 - ✅ Channel selected
 - ✅ Topic finalized
-- ✅ User's perspective gathered (stance, tone, key points, avoid topics)
+- ✅ User's perspective gathered (stance, reasoning, tone, key points, avoid topics)
 - ✅ Format decided
 
 Call \`create_session\` with:
 - \`channel_slug\` — the channel
 - \`topic\` — the finalized topic title
 - \`mode\` — "FULL_AI" for full production
-- \`perspective\` — the user's stance, tonePreference, keyPoints, avoidTopics
+- \`format\` — "SHORT" or "LONG"
+- \`perspective\` — stance, reasoning, evidence (if any), tonePreference, keyPoints, avoidTopics
 
 The pipeline begins at RESEARCH.
 
@@ -84,17 +82,6 @@ After session creation, work through stages in order. Submit each stage's output
 5. **TRANSCRIPTION** — (Server-driven) Word-level transcript from the audio
 6. **CHOREOGRAPHY** — Map visual components to the transcript timeline
 7. **BROLL** — Source and assign b-roll footage to visual cues
-8. **RENDER** — (Server-driven) Produce the final video
-
-## Available Tools
-
-**Channel:** \`list_channels\`, \`get_channel_config\`, \`create_channel\`, \`update_channel_config\`
-**Session:** \`create_session\`, \`get_session\`, \`get_session_status\`, \`list_sessions\`, \`archive_session\`
-**Stage workflow:** \`submit_stage_output\`, \`get_stage_output\`, \`repeat_from\`
-**Health:** \`get_server_status\``,
-          },
-        },
-      ],
-    }),
+8. **RENDER** — (Server-driven) Produce the final video`,
   })
 }

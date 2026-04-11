@@ -13,6 +13,8 @@ export function registerSessionTools(server: FastMCP) {
       mode: z.enum(['FULL_AI', 'SCRIPT_IN', 'VOICEOVER_IN']),
       perspective: z.object({
         stance: z.string().describe('User\'s position on the topic'),
+        reasoning: z.string().describe('Why the user holds this stance — their logic or experience'),
+        evidence: z.array(z.string()).default([]).describe('Optional — any specific examples, sources, or data points the user mentioned'),
         tonePreference: z.string().describe('How the video should feel'),
         keyPoints: z.array(z.string()).min(1).max(10).describe('Points to emphasize'),
         avoidTopics: z.array(z.string()).max(10).default([]).describe('Topics to stay away from'),
