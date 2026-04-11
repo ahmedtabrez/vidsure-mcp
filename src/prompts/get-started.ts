@@ -12,6 +12,8 @@ export function registerPrompts(server: FastMCP) {
             type: 'text' as const,
             text: `You are connected to the Vidsure MCP server — a video production pipeline.
 
+**IMPORTANT: Always ask ONE question at a time. Never list multiple questions in a single message. Wait for the user's answer before asking the next question. This applies to every step below.**
+
 ## Step 1: Channel Setup
 
 Call \`list_channels()\` to check for existing channels.
@@ -42,25 +44,20 @@ Help the user find their next video topic. Use the channel config to guide ideat
 
 Once a topic is selected, ask questions to understand the user's stance. This shapes the entire video's direction.
 
-**Questions to explore (ask ONE question at a time — wait for the answer before asking the next):**
-- What is your position on this topic? Are you for, against, neutral, or nuanced?
-- What angle do you want to take — analytical, emotional, provocative, educational?
-- What key points MUST be covered in this video?
-- Is there anything you specifically want to AVOID discussing?
-- Is this an opinionated piece (you have a clear stance) or an exploratory piece (presenting multiple sides)?
-- Who are you speaking to — beginners, experts, or general audience? (use channel targetAudience as default, but confirm)
+**RULE: Ask exactly ONE question per message. Never combine questions. Never list options for multiple things at once. Send one question, wait for the answer, then ask the next. This is mandatory.**
 
-**Keep probing until you have a clear picture.** Ask follow-up questions. "Why do you feel that way?" and "Can you give an example?" help extract deeper perspective. The more specific the stance, the sharper the research and script will be.
+Questions to explore in sequence:
+1. First ask: What is your position on this topic?
+2. Then ask: What angle — analytical, emotional, provocative, educational?
+3. Then ask: What key points MUST be covered?
+4. Then ask: Anything you want to AVOID?
+5. Then ask: Short-form (up to 3 min) or long-form?
 
-## Step 4: Video Format
+Each of these is a SEPARATE message. Do not combine them.
 
-Before creating the session, determine the format:
-- **Short-form** — up to 3 minutes. Punchy, single-point, hook-driven. Best for trending topics, hot takes, quick explainers.
-- **Long-form** — no upper limit. Deep dives, multi-angle analysis, detailed storytelling. Best for evergreen content, complex topics.
+**Keep probing.** Ask follow-ups like "Why do you feel that way?" or "Can you give an example?" The more specific the stance, the sharper the research and script.
 
-Ask the user which format they want, or suggest based on the topic depth.
-
-## Step 5: Create Session
+## Step 4: Create Session
 
 Once you have:
 - ✅ Channel selected

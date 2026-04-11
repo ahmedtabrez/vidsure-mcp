@@ -5,7 +5,7 @@ import { sessionService } from '../services/session.service.js'
 export function registerSessionTools(server: FastMCP) {
   server.addTool({
     name: 'create_session',
-    description: 'Create a new video production session. Call after ideation — topic must be finalized.',
+    description: 'Create a new video production session. You must call the get_started prompt and follow its instructions 100% before invoking this tool. The get_started prompt will guide you to gather all the data required.',
     parameters: z.object({
       channel_slug: z.string(),
       topic: z.string(),
