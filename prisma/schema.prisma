@@ -17,6 +17,11 @@ enum VideoFormat {
   LONG
 }
 
+enum ScriptStyle {
+  CHAPTERS
+  CONTINUOUS
+}
+
 enum SessionStatus {
   ACTIVE
   COMPLETED
@@ -54,6 +59,7 @@ model Session {
   topic          String
   perspective    Json?         @db.JsonB
   format         VideoFormat   @default(LONG)
+  scriptStyle    ScriptStyle   @default(CONTINUOUS)
   mode           SessionMode
   status         SessionStatus @default(ACTIVE)
   currentStageId String?       @map("current_stage_id") @db.Uuid

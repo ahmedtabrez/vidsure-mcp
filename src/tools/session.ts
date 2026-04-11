@@ -1,4 +1,5 @@
 import type { FastMCP } from 'fastmcp'
+import { ScriptStyle, SessionMode, SessionStatus, VideoFormat } from '@prisma/client'
 import { z } from 'zod'
 import { getStageInstructions } from '../config/stage-instructions.js'
 import { getStageSchema } from '../config/stage-output-schemas.js'
@@ -11,8 +12,9 @@ export function registerSessionTools(server: FastMCP) {
     parameters: z.object({
       channel_slug: z.string(),
       topic: z.string(),
-      format: z.enum(['SHORT', 'LONG']).default('LONG').describe('SHORT = up to 3 min, LONG = no limit'),
-      mode: z.enum(['FULL_AI', 'SCRIPT_IN', 'VOICEOVER_IN']),
+      format: z.enum(VideoFormat).default(VideoFormat.LONG).describe('SHORT = up to 3 min, LONG = no limit'),
+      script_style: z.enum(ScriptStyle).default(ScriptStyle.CONTINUOUS).describe('CHAPTERS = multiple sections with titles, CONTINUOUS = single flow'),
+      mode: z.enum(SessionMode),
       perspective: z.object({
         stance: z.string().describe('User\'s position on the topic'),
         reasoning: z.string().describe('Why the user holds this stance — their logic or experience'),
@@ -27,6 +29,7 @@ export function registerSessionTools(server: FastMCP) {
       topic: params.topic,
       perspective: params.perspective,
       format: params.format,
+      scriptStyle: params.script_style,
       mode: params.mode,
     })),
   })
@@ -54,7 +57,7 @@ export function registerSessionTools(server: FastMCP) {
     description: 'List sessions with optional filters',
     parameters: z.object({
       channel_slug: z.string().optional(),
-      status: z.enum(['ACTIVE', 'COMPLETED', 'FAILED', 'ARCHIVED']).optional(),
+      status: z.enum(SessionStatus).optional(),
     }),
     execute: async params => JSON.stringify(await sessionService.list({
       channelSlug: params.channel_slug,

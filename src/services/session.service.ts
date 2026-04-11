@@ -1,5 +1,5 @@
-import type { SessionMode, SessionStatus, VideoFormat } from '@prisma/client'
-import { Prisma } from '@prisma/client'
+import type { SessionMode } from '@prisma/client'
+import { Prisma, ScriptStyle, SessionStatus, StageStatus, VideoFormat } from '@prisma/client'
 import { getStageSchema } from '../config/stage-output-schemas.js'
 import { getStageIndex, getStagesForMode } from '../config/stages.js'
 import { prisma } from '../lib/prisma.js'
@@ -7,11 +7,12 @@ import { ensureSessionDirectory } from '../lib/s3.js'
 import { normalizeSlug } from './channel.service.js'
 
 export const sessionService = {
-  async create({ channelSlug, topic, perspective, format, mode }: {
+  async create({ channelSlug, topic, perspective, format, scriptStyle, mode }: {
     channelSlug: string
     topic: string
     perspective?: Record<string, unknown>
     format?: VideoFormat
+    scriptStyle?: ScriptStyle
     mode: SessionMode
   }) {
     const slug = normalizeSlug(channelSlug)
@@ -31,13 +32,14 @@ export const sessionService = {
           channelId: channel.id,
           topic,
           perspective: perspective as Prisma.InputJsonValue ?? Prisma.DbNull,
-          format: format ?? 'LONG',
+          format: format ?? VideoFormat.LONG,
+          scriptStyle: scriptStyle ?? ScriptStyle.CONTINUOUS,
           mode,
-          status: 'ACTIVE',
+          status: SessionStatus.ACTIVE,
           stages: {
             create: stages.map(stageName => ({
               stageName,
-              status: 'PENDING',
+              status: StageStatus.PENDING,
             })),
           },
         },
@@ -67,7 +69,7 @@ export const sessionService = {
 
     return {
       sessionId: session.id,
-      status: 'ACTIVE',
+      status: SessionStatus.ACTIVE,
       stages: session.stages.map(s => ({
         stageName: s.stageName,
         status: s.status,
@@ -132,7 +134,7 @@ export const sessionService = {
         const row = session.stages.find(s => s.stageName === name)
         return {
           stageName: name,
-          status: row?.status ?? 'PENDING',
+          status: row?.status ?? StageStatus.PENDING,
           completedAt: row?.completedAt ?? null,
           hasOutput: row?.output !== null,
         }
@@ -193,7 +195,7 @@ export const sessionService = {
     await prisma.$transaction(async (tx) => {
       await tx.session.update({
         where: { id: sessionId },
-        data: { status: 'ARCHIVED' },
+        data: { status: SessionStatus.ARCHIVED },
       })
 
       await tx.sessionHistory.create({
@@ -204,7 +206,7 @@ export const sessionService = {
       })
     })
 
-    return { sessionId, status: 'ARCHIVED' }
+    return { sessionId, status: SessionStatus.ARCHIVED }
   },
 
   async saveStageOutput(sessionId: string, stageName: string, payload: unknown) {
@@ -230,7 +232,7 @@ export const sessionService = {
         throw new Error(`Session not found: ${sessionId}`)
       }
 
-      if (session.status !== 'ACTIVE') {
+      if (session.status !== SessionStatus.ACTIVE) {
         throw new Error(`Session is ${session.status}, cannot save stage output`)
       }
 
@@ -240,7 +242,7 @@ export const sessionService = {
         )
       }
 
-      if (session.currentStage.status === 'COMPLETED') {
+      if (session.currentStage.status === StageStatus.COMPLETED) {
         throw new Error(
           `Stage "${stageName}" is already COMPLETED — use repeat_from to reset it first`,
         )
@@ -251,7 +253,7 @@ export const sessionService = {
       await tx.sessionStage.update({
         where: { id: session.currentStage.id },
         data: {
-          status: 'COMPLETED',
+          status: StageStatus.COMPLETED,
           output: payload as any,
           completedAt: now,
         },
@@ -271,7 +273,7 @@ export const sessionService = {
       else {
         await tx.session.update({
           where: { id: sessionId },
-          data: { status: 'COMPLETED', currentStageId: null },
+          data: { status: SessionStatus.COMPLETED, currentStageId: null },
         })
       }
 
@@ -285,7 +287,7 @@ export const sessionService = {
 
       return {
         stageName,
-        status: 'COMPLETED',
+        status: StageStatus.COMPLETED,
         nextStage: nextStageName,
         sessionCompleted: !nextStageName,
       }
@@ -301,7 +303,7 @@ export const sessionService = {
       throw new Error(`Stage not found: ${stageName}`)
     }
 
-    if (stage.status !== 'COMPLETED' || stage.output === null) {
+    if (stage.status !== StageStatus.COMPLETED || stage.output === null) {
       return { stageName, hasOutput: false, output: null }
     }
 
@@ -333,7 +335,7 @@ export const sessionService = {
 
       await tx.sessionStage.update({
         where: { id: targetStage.id },
-        data: { status: 'PENDING', output: Prisma.DbNull, completedAt: null, message: null },
+        data: { status: StageStatus.PENDING, output: Prisma.DbNull, completedAt: null, message: null },
       })
 
       for (let i = targetIndex + 1; i < stageSequence.length; i++) {
@@ -341,14 +343,14 @@ export const sessionService = {
         if (subsequentStage) {
           await tx.sessionStage.update({
             where: { id: subsequentStage.id },
-            data: { status: 'PENDING', output: Prisma.DbNull, completedAt: null, message: null },
+            data: { status: StageStatus.PENDING, output: Prisma.DbNull, completedAt: null, message: null },
           })
         }
       }
 
       await tx.session.update({
         where: { id: sessionId },
-        data: { currentStageId: targetStage.id, status: 'ACTIVE' },
+        data: { currentStageId: targetStage.id, status: SessionStatus.ACTIVE },
       })
 
       await tx.sessionHistory.create({
@@ -360,7 +362,7 @@ export const sessionService = {
         },
       })
 
-      return { stageName, status: 'PENDING', reason: reason ?? null }
+      return { stageName, status: StageStatus.PENDING, reason: reason ?? null }
     })
   },
 }

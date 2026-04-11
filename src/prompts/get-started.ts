@@ -49,6 +49,7 @@ Questions to explore in sequence:
 4. Then ask: What key points MUST be covered?
 5. Then ask: Anything you want to AVOID?
 6. Then ask: Short-form (up to 3 min) or long-form?
+7. Then ask: Chapters (multiple titled sections) or continuous flow?
 
 Each of these is a SEPARATE message. Do not combine them.
 

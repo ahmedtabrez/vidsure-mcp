@@ -1,9 +1,23 @@
 import { z } from 'zod'
 import { config } from '../config/index.js'
 
+export const FactCheckVerdict = {
+  VERIFIED: 'VERIFIED',
+  UNVERIFIED: 'UNVERIFIED',
+  FALSE: 'FALSE',
+  MISLEADING: 'MISLEADING',
+  NEEDS_CONTEXT: 'NEEDS_CONTEXT',
+} as const
+
+export const OverallRating = {
+  STRONG: 'STRONG',
+  NEEDS_WORK: 'NEEDS_WORK',
+  WEAK: 'WEAK',
+} as const
+
 const factCheckSchema = z.object({
   claim: z.string(),
-  verdict: z.enum(['VERIFIED', 'UNVERIFIED', 'FALSE', 'MISLEADING', 'NEEDS_CONTEXT']),
+  verdict: z.enum(FactCheckVerdict),
   explanation: z.string(),
 })
 
@@ -13,7 +27,7 @@ const reviewSchema = z.object({
   missingPerspectives: z.array(z.string()),
   strengths: z.array(z.string()),
   suggestions: z.array(z.string()),
-  overallRating: z.enum(['STRONG', 'NEEDS_WORK', 'WEAK']),
+  overallRating: z.enum(OverallRating),
 })
 
 type FactCheck = z.infer<typeof factCheckSchema>
@@ -211,7 +225,7 @@ async function callWithTools(
           missingPerspectives: [],
           strengths: [],
           suggestions: [],
-          overallRating: 'NEEDS_WORK',
+          overallRating: OverallRating.NEEDS_WORK,
         }
     return { review, searchCount }
   }
@@ -248,7 +262,7 @@ function synthesize(responses: ModelResponse[]): AdversarialReviewResult {
     ratings[r.model] = r.review.overallRating
 
     for (const fc of r.review.factChecks) {
-      if (fc.verdict === 'FALSE' || fc.verdict === 'MISLEADING')
+      if (fc.verdict === FactCheckVerdict.FALSE || fc.verdict === FactCheckVerdict.MISLEADING)
         allFactualErrors.push(fc)
     }
 
