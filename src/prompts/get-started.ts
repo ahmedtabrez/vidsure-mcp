@@ -73,15 +73,21 @@ The pipeline begins at RESEARCH.
 
 ## Pipeline Stages
 
-After session creation, work through stages in order. Submit each stage's output with \`submit_stage_output\`.
+After session creation, work through stages in order. For each stage:
+1. Call \`get_stage_instructions(stage)\` to get the detailed workflow
+2. Call \`get_stage_output_schema(stage)\` to know the exact output format
+3. Follow the instructions, get user approval, then submit with \`submit_stage_output\`
 
-1. **RESEARCH** — Deep research on the topic using the user's perspective as the lens
-2. **SCRIPT** — Write the full video script in the channel's voice and language style
-3. **SCRIPT_REVIEW** — (Optional) Editorial review of the script
-4. **VOICEOVER** — (Server-driven) Generate audio from the approved script
-5. **TRANSCRIPTION** — (Server-driven) Word-level transcript from the audio
+Stages in order:
+1. **RESEARCH** — Build the case for the user's stance with evidence and adversarial review
+2. **SCRIPT** — Write the full video script in the channel's voice
+3. **SCRIPT_REVIEW** — (Optional) Editorial review using adversarial review
+4. **VOICEOVER** — (Server-driven) Generate audio from the script
+5. **TRANSCRIPTION** — (Server-driven) Word-level transcript from audio
 6. **CHOREOGRAPHY** — Map visual components to the transcript timeline
-7. **BROLL** — Source and assign b-roll footage to visual cues
-8. **RENDER** — (Server-driven) Produce the final video`,
+7. **BROLL** — Source and assign b-roll footage
+8. **RENDER** — (Server-driven) Produce the final video
+
+**Every stage requires user approval before submitting.**`,
   })
 }

@@ -1,5 +1,6 @@
 import type { SessionMode, SessionStatus, VideoFormat } from '@prisma/client'
 import { Prisma } from '@prisma/client'
+import { getStageSchema } from '../config/stage-output-schemas.js'
 import { getStageIndex, getStagesForMode } from '../config/stages.js'
 import { prisma } from '../lib/prisma.js'
 import { ensureSessionDirectory } from '../lib/s3.js'
@@ -207,6 +208,18 @@ export const sessionService = {
   },
 
   async saveStageOutput(sessionId: string, stageName: string, payload: unknown) {
+    // Validate payload against stage schema (before opening DB transaction)
+    const schema = getStageSchema(stageName)
+    if (schema) {
+      const result = schema.safeParse(payload)
+      if (!result.success) {
+        const issues = result.error.issues.map(
+          i => `${i.path.map(String).join('.')}: ${i.message}`,
+        )
+        throw new Error(`Validation failed for ${stageName}:\n${issues.join('\n')}`)
+      }
+    }
+
     return prisma.$transaction(async (tx) => {
       const session = await tx.session.findUnique({
         where: { id: sessionId },

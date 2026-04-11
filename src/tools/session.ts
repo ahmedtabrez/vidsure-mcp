@@ -1,5 +1,7 @@
 import type { FastMCP } from 'fastmcp'
 import { z } from 'zod'
+import { getStageInstructions } from '../config/stage-instructions.js'
+import { getStageSchema } from '../config/stage-output-schemas.js'
 import { sessionService } from '../services/session.service.js'
 
 export function registerSessionTools(server: FastMCP) {
@@ -90,6 +92,50 @@ export function registerSessionTools(server: FastMCP) {
       reason: z.string().optional(),
     }),
     execute: async params => JSON.stringify(await sessionService.repeatFrom(params.session_id, params.stage, params.reason)),
+  })
+
+  server.addTool({
+    name: 'get_stage_instructions',
+    description: 'Get the detailed workflow instructions for a stage. Call this when you reach a new stage to know exactly what to do.',
+    parameters: z.object({
+      stage: z.string().describe('Stage name, e.g. RESEARCH, SCRIPT'),
+    }),
+    execute: async (params) => {
+      const instructions = getStageInstructions(params.stage)
+      if (!instructions) {
+        return JSON.stringify({
+          stage: params.stage,
+          instructions: null,
+          message: `No instructions available for stage ${params.stage}`,
+        })
+      }
+      return JSON.stringify({
+        stage: params.stage,
+        instructions,
+      })
+    },
+  })
+
+  server.addTool({
+    name: 'get_stage_output_schema',
+    description: 'Get the expected output schema for a stage. Call this before submit_stage_output to know the required format.',
+    parameters: z.object({
+      stage: z.string().describe('Stage name, e.g. RESEARCH, SCRIPT'),
+    }),
+    execute: async (params) => {
+      const schema = getStageSchema(params.stage)
+      if (!schema) {
+        return JSON.stringify({
+          stage: params.stage,
+          schema: null,
+          message: `No schema registered for stage ${params.stage}`,
+        })
+      }
+      return JSON.stringify({
+        stage: params.stage,
+        schema: z.toJSONSchema(schema),
+      })
+    },
   })
 
   server.addTool({
