@@ -24,49 +24,49 @@ Service Layer (all business logic)  ← src/services/, src/engine/, src/lib/
 
 The MCP server and service layer live in the same process, same codebase. Tool handlers import service functions directly — no network protocol, no serialization.
 
-## MCP Tool Handler Pattern
+## MCP Tool Handler Pattern (FastMCP)
 
 Every tool handler follows this exact pattern. No exceptions:
 
 ```typescript
 // src/tools/session.ts
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { FastMCP } from 'fastmcp'
 import { z } from 'zod'
 import { sessionService } from '../services/session.service.js'
 
-export function registerSessionTools(server: McpServer) {
-  server.tool(
-    'create_session',
-    'Create a new video production session',
-    {
+export function registerSessionTools(server: FastMCP) {
+  server.addTool({
+    name: 'create_session',
+    description: 'Create a new video production session',
+    parameters: z.object({
       channel_slug: z.string(),
       topic: z.string(),
-      mode: z.enum(['full-ai', 'script-in', 'voiceover-in'])
-    },
-    async params => ({
-      content: [{ type: 'text', text: JSON.stringify(await sessionService.create(params)) }]
-    })
-  )
+      mode: z.enum(['FULL_AI', 'SCRIPT_IN', 'VOICEOVER_IN']),
+    }),
+    execute: async params => JSON.stringify(await sessionService.create({
+      channelSlug: params.channel_slug,
+      topic: params.topic,
+      mode: params.mode,
+    })),
+  })
 }
 ```
 
 And `src/index.ts` wires them:
 
 ```typescript
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { FastMCP } from 'fastmcp'
 import { registerChannelTools } from './tools/channel.js'
 import { registerSessionTools } from './tools/session.js'
 // ... all tool registrations
 
-const server = new McpServer({ name: 'vidsure', version: '1.0.0' })
+const server = new FastMCP({ name: 'vidsure', version: '0.1.0' })
 
 registerSessionTools(server)
 registerChannelTools(server)
 // ... register all
 
-const transport = new StdioServerTransport()
-await server.connect(transport)
+server.start({ transportType: 'stdio' })
 ```
 
 ## Existing Component Reference Files

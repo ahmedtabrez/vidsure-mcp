@@ -5,15 +5,22 @@ import { sessionService } from '../services/session.service.js'
 export function registerSessionTools(server: FastMCP) {
   server.addTool({
     name: 'create_session',
-    description: 'Create a new video production session',
+    description: 'Create a new video production session. Call after ideation — topic must be finalized.',
     parameters: z.object({
       channel_slug: z.string(),
       topic: z.string(),
       mode: z.enum(['FULL_AI', 'SCRIPT_IN', 'VOICEOVER_IN']),
+      perspective: z.object({
+        stance: z.string().describe('User\'s position on the topic'),
+        tonePreference: z.string().describe('How the video should feel'),
+        keyPoints: z.array(z.string()).min(1).max(10).describe('Points to emphasize'),
+        avoidTopics: z.array(z.string()).max(10).default([]).describe('Topics to stay away from'),
+      }).optional().describe('User\'s perspective and bias for content direction'),
     }),
     execute: async params => JSON.stringify(await sessionService.create({
       channelSlug: params.channel_slug,
       topic: params.topic,
+      perspective: params.perspective,
       mode: params.mode,
     })),
   })

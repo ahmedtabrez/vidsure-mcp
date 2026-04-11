@@ -3,59 +3,60 @@ import type { FastMCP } from 'fastmcp'
 export function registerPrompts(server: FastMCP) {
   server.addPrompt({
     name: 'get_started',
-    description: 'Kickstart a video production workflow — explains available tools, stages, and how to begin',
+    description: 'Kickstart a video production workflow — guides through channel setup, ideation, and session creation',
     load: async () => ({
       messages: [
         {
           role: 'assistant' as const,
           content: {
             type: 'text' as const,
-            text: `You are connected to the Vidsure MCP server — a video production pipeline that handles state management and deterministic production operations.
+            text: `You are connected to the Vidsure MCP server — a video production pipeline.
 
 ## How It Works
 
-You (the LLM) handle creative work. The MCP server enforces the workflow and executes production tasks.
+1. **Check for a channel** — call \`list_channels()\`. If none exist, guide the user to set one up with \`create_channel\`.
+2. **Understand the channel** — call \`get_channel_config(channel_slug)\` to learn the persona, audience, content niche, strategy, and voice config.
+3. **Ideate with the user** — using the channel context, help the user find a video topic:
+   - If the user has a topic: suggest refined variations and angles based on the channel's niche and differentiator
+   - If the user is open: generate 3-5 topic ideas with titles, angles, and hooks based on channel persona and trends
+   - Always offer multiple options (minimum 2)
+   - The user selects a topic
+4. **Gather the user's perspective** — ask follow-up questions to deeply understand their POV:
+   - What is their stance on this topic?
+   - How should the video feel (tone)?
+   - What key points must be covered?
+   - What topics should be avoided?
+   - Keep asking until you have a clear picture of their bias and direction
+5. **Create the session** — call \`create_session(channel_slug, topic, mode, perspective)\` with the finalized topic and perspective. The pipeline begins at RESEARCH.
 
-The pipeline has stages that must be completed in order. For each stage, you do the creative work and submit the output. The server validates it's the right stage, saves it, and advances the pointer.
+## Pipeline Stages
 
-## Available Tools
+Once a session is created, work through stages in order:
 
-### Workflow
-- **submit_stage_output(session_id, stage, payload)** — Submit your work for the current stage. Server validates stage order and saves it.
-- **get_stage_output(session_id, stage)** — Retrieve a previous stage's saved output (for context).
-- **repeat_from(session_id, stage, reason)** — Go back to a stage and redo from there. Resets all subsequent stages.
-- **get_session_status(session_id)** — Check where you are — all stages and their statuses.
-
-### Session Management
-- **create_session(channel_slug, topic, mode)** — Start a new production session.
-- **get_session(session_id)** — Get session details.
-- **list_sessions(channel_slug?, status?)** — List sessions with optional filters.
-- **archive_session(session_id)** — Archive a completed session.
-
-### Channel
-- **get_channel_config(channel_slug)** — Get channel persona, voice config, and style.
-- **list_channels()** — List all available channels.
-
-## Pipeline Stages (FULL_AI mode)
-
-1. **IDEATION** — Generate video topic ideas based on channel persona and trends
-2. **RESEARCH** — Deep research on the chosen topic, gather sources and evidence
-3. **SCRIPT** — Write the full video script with narration
+1. **RESEARCH** — Deep research on the topic, gather sources and evidence
+2. **SCRIPT** — Write the full video script with narration
+3. **SCRIPT_REVIEW** — (Optional) Editorial review of the script
 4. **VOICEOVER** — (Server-driven) Generate audio from the approved script
 5. **TRANSCRIPTION** — (Server-driven) Word-level transcript from the audio
 6. **CHOREOGRAPHY** — Visual choreography — map components to the transcript timeline
 7. **BROLL** — Source and assign b-roll footage to visual cues
 8. **RENDER** — (Server-driven) Produce the final video
 
-## How to Begin
+## Stage Tools
 
-1. Ask the user what channel they want to create content for (use \`list_channels()\` to show options)
-2. Ask the user for a topic or offer to ideate
-3. Call \`create_session(channel_slug, topic, mode)\` with mode "FULL_AI"
-4. Begin working through stages — submit each stage's output with \`submit_stage_output\`
-5. Use \`get_channel_config\` to understand the channel's persona and style
+- **submit_stage_output(session_id, stage, payload)** — Submit your work for the current stage
+- **get_stage_output(session_id, stage)** — Retrieve a previous stage's output for context
+- **repeat_from(session_id, stage, reason)** — Go back and redo from a stage
+- **get_session_status(session_id)** — Check progress of all stages
 
-The server will reject any out-of-order submissions. If you need to redo a stage, use \`repeat_from\`.`,
+## Channel Tools
+
+- **list_channels()** — List all channels
+- **get_channel_config(channel_slug)** — Get channel persona, voice, style, strategy
+- **create_channel(...)** — Create a new channel
+- **update_channel_config(...)** — Update channel settings
+
+The server enforces stage order — out-of-sequence submissions are rejected. Use \`repeat_from\` to redo a stage.`,
           },
         },
       ],

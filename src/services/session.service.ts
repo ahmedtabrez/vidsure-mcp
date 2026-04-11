@@ -6,9 +6,10 @@ import { ensureSessionDirectory } from '../lib/s3.js'
 import { normalizeSlug } from './channel.service.js'
 
 export const sessionService = {
-  async create({ channelSlug, topic, mode }: {
+  async create({ channelSlug, topic, perspective, mode }: {
     channelSlug: string
     topic: string
+    perspective?: Record<string, unknown>
     mode: SessionMode
   }) {
     const slug = normalizeSlug(channelSlug)
@@ -27,6 +28,7 @@ export const sessionService = {
         data: {
           channelId: channel.id,
           topic,
+          perspective: perspective as Prisma.InputJsonValue ?? Prisma.DbNull,
           mode,
           status: 'ACTIVE',
           stages: {

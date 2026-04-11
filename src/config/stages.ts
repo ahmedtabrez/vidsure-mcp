@@ -4,7 +4,6 @@ export const OPTIONAL_STAGES = new Set([
 
 export const STAGE_SEQUENCES = {
   FULL_AI: [
-    'IDEATION',
     'RESEARCH',
     'SCRIPT',
     'SCRIPT_REVIEW',
