@@ -43,7 +43,32 @@ Write the full video script using the research output, channel persona, and user
    - Build the narrative from the restingCase
    - Preemptively address counterPoints
    - Use evidence keyTakeaways for specific data points and quotes
-5. **Include audio directives inline in the narration** for natural voiceover delivery:
+5. **BANNED phrases and patterns (AI detection triggers):**
+   - "The question is not X, the question is Y" — overused rhetorical flip
+   - "And [country/person]? [Country/person] doesn't..." — fake dramatic Q&A
+   - "Let that sink in" / "Think about that for a moment" — empty filler
+   - "But here's the thing" / "Here's what nobody's telling you" — once per script MAX
+   - "In essence" / "Furthermore" / "Moreover" / "It is worth noting" — formal academic transitions
+   - "Delve into" / "Dive deep" / "Unpack" — AI favorite verbs
+   - "Leverage" / "Seamlessly" / "Cutting-edge" / "Game-changer" — corporate AI buzzwords
+   - "Very" / "Really" / "Basically" / "Extremely" — hedging stacks that weaken writing
+   - Starting multiple paragraphs the same way — dead giveaway of AI generation
+   - Uniform sentence length — AI writes in monotone rhythm. Humans don't.
+   - Semicolons and em dashes with perfect placement — use them sparingly and imperfectly
+6. **DO — Script quality rules:**
+   - Short sentences. Active voice. Cut unnecessary words.
+   - Vary sentence length deliberately — 2 short, 1 long, 1 medium. Break the pattern. Then break it again.
+   - Use specific data, names, dates — "91 lakh voters" not "many voters"
+   - Use contractions — "don't" not "do not", "it's" not "it is"
+   - Talk TO the viewer using "you" — not AT them
+   - Use pattern interrupts — a sudden shift in tone, a personal anecdote, a surprising stat
+   - Add humor where appropriate — but never forced or offensive
+   - The hook must earn the next 10 seconds. Each section must earn the next.
+   - End sections with a tease, cliffhanger, or unresolved question — give a reason to keep watching
+   - Don't repeat information. Trust the viewer heard it.
+   - The CTA should feel earned, not forced. Connect it to the video's message.
+   - Read it out loud mentally — if it sounds like a textbook or a corporate email, rewrite it.
+7. **Include audio directives inline in the narration** for natural voiceover delivery:
    - \`<break time="0.5s"/>\` — pause for emphasis or between points
    - \`<break time="1s"/>\` — longer pause for dramatic effect or section transitions
    - Use sparingly — only where a pause genuinely improves delivery
@@ -55,7 +80,7 @@ Write the full video script using the research output, channel persona, and user
 
   SCRIPT_REVIEW: `## SCRIPT_REVIEW Stage (Optional)
 
-Editorial review of the script using adversarial review.
+Editorial and humanization review of the script using adversarial review.
 
 **IMPORTANT: Ask ONE question at a time. Never combine questions.**
 
@@ -63,9 +88,22 @@ Editorial review of the script using adversarial review.
 
 1. Call \`get_stage_output_schema("SCRIPT_REVIEW")\` to know the exact output format.
 2. Call \`get_stage_output(session_id, "SCRIPT")\` to get the script.
-3. Call \`run_adversarial_review\` with intent: "Review this video script for narrative flow, pacing, engagement, tone consistency, and factual accuracy. Flag weak sections, unclear arguments, and missed opportunities to strengthen the narrative. Check that languages are written in native script (Hindi in Devanagari, not Romanized)."
+3. Call \`run_adversarial_review\` with intent: "Review this video script on these criteria:
+   **Narrative:** Flow, pacing, engagement, tone consistency, factual accuracy. Flag weak sections and missed opportunities.
+   **AI Detection:** Scan for AI writing patterns that make the script sound robotic or generated:
+   - Overused rhetorical flips ('The question is not X, the question is Y')
+   - Fake dramatic Q&A ('And Iran? Iran doesn't...')
+   - Filler phrases ('Let that sink in', 'Think about that')
+   - Formal transitions ('Furthermore', 'Moreover', 'In essence', 'It is worth noting')
+   - AI buzzwords ('delve', 'leverage', 'seamlessly', 'cutting-edge')
+   - Hedging stacks ('very', 'really', 'basically')
+   - Uniform sentence length (monotone rhythm)
+   - Multiple paragraphs starting the same way
+   - Excessive perfect punctuation (semicolons, em dashes)
+   Flag every instance found. Suggest human-sounding replacements.
+   **Language:** Check that all languages are written in native script (Hindi in Devanagari, not Romanized)."
 4. Present the review findings to the user. Ask: "Do you want me to revise the script based on this feedback?"
-5. If yes — revise the script. Ensure all languages remain in native script (no Romanization).
+5. If yes — revise the script. Replace every flagged AI pattern. Ensure all languages remain in native script.
 6. **PRESENT THE REVISED SCRIPT TO THE USER FOR APPROVAL.**
    Do NOT submit until the user explicitly approves.
 7. Submit the revised script with \`submit_stage_output\`.`,
