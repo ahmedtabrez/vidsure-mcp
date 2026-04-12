@@ -45,6 +45,7 @@ model Channel {
   apiKeys           Json?     @map("api_keys") @db.JsonB
   persona           Json?     @map("persona") @db.JsonB
   strategy          Json?     @map("strategy") @db.JsonB
+  additionalInstructions String? @map("additional_instructions")
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -60,6 +61,7 @@ model Session {
   perspective    Json?         @db.JsonB
   format         VideoFormat   @default(LONG)
   scriptStyle    ScriptStyle   @default(CONTINUOUS)
+  instructions   String?
   mode           SessionMode
   status         SessionStatus @default(ACTIVE)
   currentStageId String?       @map("current_stage_id") @db.Uuid

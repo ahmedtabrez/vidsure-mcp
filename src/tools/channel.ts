@@ -42,6 +42,7 @@ export function registerChannelTools(server: FastMCP) {
         outroPreset: z.string().optional(),
         watermarkUrl: z.string().nullable().default(null),
       }).optional(),
+      additional_instructions: z.string().optional().describe('Additional channel-level instructions — e.g. "screen language is always English"'),
     }),
     execute: async params => JSON.stringify(await channelService.create({
       slug: params.slug,
@@ -50,6 +51,7 @@ export function registerChannelTools(server: FastMCP) {
       handle: params.handle,
       persona: params.persona,
       strategy: params.strategy,
+      additionalInstructions: params.additional_instructions,
       voiceoverConfig: params.voiceover_config,
       styleConfig: params.style_config,
     })),

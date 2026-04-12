@@ -17,6 +17,7 @@ export const channelService = {
     strategy?: Record<string, unknown>
     voiceoverConfig?: Record<string, unknown>
     styleConfig?: Record<string, unknown>
+    additionalInstructions?: string
   }) {
     const slug = normalizeSlug(data.slug)
 
@@ -35,6 +36,7 @@ export const channelService = {
         strategy: (data.strategy as Prisma.InputJsonValue) ?? Prisma.DbNull,
         voiceoverConfig: (data.voiceoverConfig as Prisma.InputJsonValue) ?? Prisma.DbNull,
         styleConfig: (data.styleConfig as Prisma.InputJsonValue) ?? Prisma.DbNull,
+        additionalInstructions: data.additionalInstructions ?? null,
       },
     })
 
@@ -54,6 +56,7 @@ export const channelService = {
     voiceoverConfig?: Record<string, unknown>
     styleConfig?: Record<string, unknown>
     apiKeys?: Record<string, unknown>
+    additionalInstructions?: string
   }) {
     const normalized = normalizeSlug(slug)
 
@@ -79,6 +82,8 @@ export const channelService = {
       data.styleConfig = config.styleConfig
     if (config.apiKeys !== undefined)
       data.apiKeys = config.apiKeys
+    if (config.additionalInstructions !== undefined)
+      data.additionalInstructions = config.additionalInstructions
 
     const updated = await prisma.channel.update({
       where: { slug: normalized },
@@ -117,6 +122,7 @@ export const channelService = {
       styleConfig: channel.styleConfig,
       persona: channel.persona,
       strategy: channel.strategy,
+      additionalInstructions: channel.additionalInstructions,
       apiKeys: services,
     }
   },

@@ -15,6 +15,7 @@ export function registerSessionTools(server: FastMCP) {
       format: z.enum(VideoFormat).default(VideoFormat.LONG).describe('SHORT = up to 3 min, LONG = no limit'),
       script_style: z.enum(ScriptStyle).default(ScriptStyle.CONTINUOUS).describe('CHAPTERS = multiple sections with titles, CONTINUOUS = single flow'),
       mode: z.enum(SessionMode),
+      additional_instructions: z.string().optional().describe('Additional instructions for this video — e.g. "screen language is always English", "include timestamps"'),
       perspective: z.object({
         stance: z.string().describe('User\'s position on the topic'),
         reasoning: z.string().describe('Why the user holds this stance — their logic or experience'),
@@ -30,6 +31,7 @@ export function registerSessionTools(server: FastMCP) {
       perspective: params.perspective,
       format: params.format,
       scriptStyle: params.script_style,
+      additionalInstructions: params.additional_instructions,
       mode: params.mode,
     })),
   })

@@ -45,6 +45,7 @@ async function main() {
         opposingChannels: [],
         differentiator: 'Indian perspective on global tech trends with Hinglish delivery',
       },
+      additionalInstructions: 'Screen language is always English. On-screen text, titles, lower thirds, and any visual text elements must be in English regardless of the narration language.',
     },
     create: {
       slug: 'acrossminds',
