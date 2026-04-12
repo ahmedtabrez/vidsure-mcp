@@ -88,7 +88,7 @@ Editorial and humanization review of the script using adversarial review.
 
 1. Call \`get_stage_output_schema("SCRIPT_REVIEW")\` to know the exact output format.
 2. Call \`get_stage_output(session_id, "SCRIPT")\` to get the script.
-3. Call \`run_adversarial_review\` with intent: "Review this video script on these criteria:
+3. Call \`run_adversarial_review\` with intent: "Review this video script on these criteria. Use web search to verify any factual claims, statistics, or quotes mentioned in the script.
    **Narrative:** Flow, pacing, engagement, tone consistency, factual accuracy. Flag weak sections and missed opportunities.
    **AI Detection:** Scan for AI writing patterns that make the script sound robotic or generated:
    - Overused rhetorical flips ('The question is not X, the question is Y')
