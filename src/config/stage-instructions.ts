@@ -26,9 +26,36 @@ Build the case for the user's stance. This is NOT neutral research — you are a
    If the user wants changes — revise and ask again. Do NOT submit until the user explicitly approves.
 10. Only after user approval, submit with \`submit_stage_output\`.`,
 
+  OUTLINE: `## OUTLINE Stage
+
+- LONG + CHAPTERS → this stage is mandatory
+- SHORT or CONTINUOUS → skip this stage entirely
+
+This ensures each section has clear boundaries, avoids content overlap, and produces a more coherent video.
+
+**IMPORTANT: Ask ONE question at a time. Never combine questions.**
+**IMPORTANT: Before starting, read the additionalInstructions from BOTH get_channel_config AND get_session. These contain user-defined rules that may apply to ANY stage. Extract what is relevant for this stage and follow it strictly. If there is a conflict between channel and session instructions, session-level instructions take precedence.**
+
+### Workflow
+
+1. Call \`get_stage_output_schema("OUTLINE")\` to know the exact output format.
+2. Call \`get_stage_output(session_id, "RESEARCH")\` to get the research.
+3. Call \`get_channel_config\` and \`get_session\` to read channel and session additional instructions.
+4. Design the outline:
+   - Each section must have a precise \`brief\` — not vague, not overlapping
+   - \`mustInclude\` specifies exactly which evidence, data points, or arguments belong in this section
+   - \`mustNotInclude\` explicitly marks topics reserved for other sections — this prevents duplication
+   - Think of it as dividing the research evidence across sections — every piece of evidence has one home
+   - The section order should build a narrative arc — not just a list of topics
+   - Consider the video format (SHORT vs LONG) and scriptStyle (CHAPTERS vs CONTINUOUS)
+5. **PRESENT THE OUTLINE TO THE USER FOR APPROVAL.**
+   Ask: "Does this structure work, or would you like to rearrange, add, or remove sections?"
+   If the user wants changes — revise and ask again. Do NOT submit until the user explicitly approves.
+6. Only after user approval, submit with \`submit_stage_output\`.`,
+
   SCRIPT: `## SCRIPT Stage
 
-Write the full video script using the research output, channel persona, and user's perspective.
+Write the full video script using the research output, outline (if available), channel persona, and user's perspective.
 
 **IMPORTANT: Ask ONE question at a time. Never combine questions.**
 **IMPORTANT: Before starting, read the additionalInstructions from BOTH get_channel_config AND get_session. These contain user-defined rules that may apply to ANY stage. Extract what is relevant for this stage and follow it strictly. If there is a conflict between channel and session instructions, session-level instructions take precedence.**
@@ -37,7 +64,8 @@ Write the full video script using the research output, channel persona, and user
 
 1. Call \`get_stage_output_schema("SCRIPT")\` to know the exact output format.
 2. Call \`get_stage_output(session_id, "RESEARCH")\` to get the research.
-3. Call \`get_channel_config\` and \`get_session\` to read channel and session additional instructions, voice, language style, and persona.
+3. Try \`get_stage_output(session_id, "OUTLINE")\` — if an outline exists, use it as the structure. Each section in the outline becomes a section in the script. Follow the brief, mustInclude, and mustNotInclude strictly.
+4. Call \`get_channel_config\` and \`get_session\` to read channel and session additional instructions, voice, language style, and persona.
 4. Write the script:
    - Use the channel's primaryLanguage and addonLanguage (e.g., Hindi with English terms)
    - **CRITICAL: Write each language in its native script. NEVER Romanize any language. Examples: Hindi in Devanagari (हिंदी not "hindi"), Urdu in Nastaliq (اردو not "urdu"), Tamil in Tamil script (தமிழ் not "tamil"), Arabic in Arabic script (عربي not "arabi"). This applies to ALL languages — always use the native script, never Latin transliteration.**
@@ -46,6 +74,8 @@ Write the full video script using the research output, channel persona, and user
    - Build the narrative from the restingCase
    - Preemptively address counterPoints
    - Use evidence keyTakeaways for specific data points and quotes
+   - **For CHAPTERS mode:** Do NOT write the entire script in a single generation. Write each section individually as a separate prompt/thought. This produces more varied, natural writing. If your client supports parallel agents or sub-tasks, use them for each section. If not, write sections sequentially — but each one must be a fresh generation, not a continuation.
+   - **For CONTINUOUS or SHORT mode:** Write the entire script in one shot to maintain natural flow. Do not break it into sections artificially.
 5. **BANNED phrases and patterns (AI detection triggers):**
    - "The question is not X, the question is Y" — overused rhetorical flip
    - "And [country/person]? [Country/person] doesn't..." — fake dramatic Q&A

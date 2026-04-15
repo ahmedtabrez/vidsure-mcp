@@ -50,6 +50,7 @@ Questions to explore in sequence:
 5. Then ask: Anything you want to AVOID?
 6. Then ask: Short-form (up to 3 min) or long-form?
 7. Then ask: Chapters (multiple titled sections) or continuous flow?
+8. Then ask: Any special instructions for this video? (e.g. "screen language always English", "include timestamps", "focus on data over opinions") — if none, skip.
 
 Each of these is a SEPARATE message. Do not combine them.
 
@@ -81,13 +82,14 @@ After session creation, work through stages in order. For each stage:
 
 Stages in order:
 1. **RESEARCH** — Build the case for the user's stance with evidence and adversarial review
-2. **SCRIPT** — Write the full video script in the channel's voice
-3. **SCRIPT_REVIEW** — (Optional) Editorial review using adversarial review
-4. **VOICEOVER** — (Server-driven) Generate audio from the script
-5. **TRANSCRIPTION** — (Server-driven) Word-level transcript from audio
-6. **CHOREOGRAPHY** — Map visual components to the transcript timeline
-7. **BROLL** — Source and assign b-roll footage
-8. **RENDER** — (Server-driven) Produce the final video
+2. **OUTLINE** — (LONG+CHAPTERS=mandatory, otherwise skip) Structure the video into sections before scripting
+3. **SCRIPT** — Write the full video script in the channel's voice
+4. **SCRIPT_REVIEW** — (Optional) Editorial review using adversarial review
+5. **VOICEOVER** — (Server-driven) Generate audio from the script
+6. **TRANSCRIPTION** — (Server-driven) Word-level transcript from audio
+7. **CHOREOGRAPHY** — Map visual components to the transcript timeline
+8. **BROLL** — Source and assign b-roll footage
+9. **RENDER** — (Server-driven) Produce the final video
 
 **Every stage requires user approval before submitting.**`,
   })

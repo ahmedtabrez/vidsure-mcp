@@ -3,7 +3,7 @@ services:
     image: postgres:16
     container_name: vidsure-postgres
     ports:
-      - '5432:5432'
+      - '51218:5432'
     environment:
       POSTGRES_USER: vidsure
       POSTGRES_PASSWORD: vidsure

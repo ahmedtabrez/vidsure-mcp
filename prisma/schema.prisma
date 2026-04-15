@@ -61,7 +61,7 @@ model Session {
   perspective    Json?         @db.JsonB
   format         VideoFormat   @default(LONG)
   scriptStyle    ScriptStyle   @default(CONTINUOUS)
-  instructions   String?
+  additionalInstructions String? @map("additional_instructions")
   mode           SessionMode
   status         SessionStatus @default(ACTIVE)
   currentStageId String?       @map("current_stage_id") @db.Uuid

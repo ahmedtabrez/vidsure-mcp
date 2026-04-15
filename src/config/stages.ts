@@ -1,36 +1,59 @@
-export const OPTIONAL_STAGES = new Set([
-  'SCRIPT_REVIEW',
+import { ScriptStyle, VideoFormat } from '@prisma/client'
+
+export enum StageName {
+  RESEARCH = 'RESEARCH',
+  OUTLINE = 'OUTLINE',
+  SCRIPT = 'SCRIPT',
+  SCRIPT_REVIEW = 'SCRIPT_REVIEW',
+  VOICEOVER = 'VOICEOVER',
+  TRANSCRIPTION = 'TRANSCRIPTION',
+  CHOREOGRAPHY = 'CHOREOGRAPHY',
+  BROLL = 'BROLL',
+  RENDER = 'RENDER',
+}
+
+export const OPTIONAL_STAGES: Set<string> = new Set([
+  StageName.SCRIPT_REVIEW,
 ])
+
+// Stages that are conditionally required based on session config
+// Returns true if the stage is required for the given session
+export function isStageRequired(stageName: string, session: { format: string, scriptStyle: string }): boolean {
+  if (stageName === StageName.OUTLINE)
+    return session.format === VideoFormat.LONG && session.scriptStyle === ScriptStyle.CHAPTERS
+  if (OPTIONAL_STAGES.has(stageName))
+    return false
+  return true
+}
 
 export const STAGE_SEQUENCES = {
   FULL_AI: [
-    'RESEARCH',
-    'SCRIPT',
-    'SCRIPT_REVIEW',
-    'VOICEOVER',
-    'TRANSCRIPTION',
-    'CHOREOGRAPHY',
-    'BROLL',
-    'RENDER',
+    StageName.RESEARCH,
+    StageName.OUTLINE,
+    StageName.SCRIPT,
+    StageName.SCRIPT_REVIEW,
+    StageName.VOICEOVER,
+    StageName.TRANSCRIPTION,
+    StageName.CHOREOGRAPHY,
+    StageName.BROLL,
+    StageName.RENDER,
   ],
   SCRIPT_IN: [
-    'VOICEOVER',
-    'TRANSCRIPTION',
-    'CHOREOGRAPHY',
-    'BROLL',
-    'RENDER',
+    StageName.VOICEOVER,
+    StageName.TRANSCRIPTION,
+    StageName.CHOREOGRAPHY,
+    StageName.BROLL,
+    StageName.RENDER,
   ],
   VOICEOVER_IN: [
-    'TRANSCRIPTION',
-    'CHOREOGRAPHY',
-    'BROLL',
-    'RENDER',
+    StageName.TRANSCRIPTION,
+    StageName.CHOREOGRAPHY,
+    StageName.BROLL,
+    StageName.RENDER,
   ],
 } as const
 
 export type SessionMode = keyof typeof STAGE_SEQUENCES
-
-export type StageName = typeof STAGE_SEQUENCES[SessionMode][number]
 
 export function getStagesForMode(mode: SessionMode): readonly string[] {
   return STAGE_SEQUENCES[mode]

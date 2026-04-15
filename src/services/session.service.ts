@@ -1,7 +1,7 @@
 import type { SessionMode } from '@prisma/client'
 import { Prisma, ScriptStyle, SessionStatus, StageStatus, VideoFormat } from '@prisma/client'
 import { getStageSchema } from '../config/stage-output-schemas.js'
-import { getStageIndex, getStagesForMode } from '../config/stages.js'
+import { getStageIndex, getStagesForMode, isStageRequired, OPTIONAL_STAGES } from '../config/stages.js'
 import { prisma } from '../lib/prisma.js'
 import { ensureSessionDirectory } from '../lib/s3.js'
 import { normalizeSlug } from './channel.service.js'
@@ -238,6 +238,31 @@ export const sessionService = {
         throw new Error(`Session is ${session.status}, cannot save stage output`)
       }
 
+      // Check if this is a conditional stage that doesn't apply to this session
+      if (!isStageRequired(stageName, session) && OPTIONAL_STAGES.has(stageName)) {
+        // Optional stages can still be submitted if the user chooses to
+      }
+      else if (!isStageRequired(stageName, session)) {
+        throw new Error(
+          `Stage "${stageName}" is not applicable for this session (format=${session.format}, scriptStyle=${session.scriptStyle})`,
+        )
+      }
+
+      // Check all prior required stages are completed
+      const stageSeq = getStagesForMode(session.mode)
+      const targetIndex = stageSeq.indexOf(stageName)
+      for (let i = 0; i < targetIndex; i++) {
+        const priorStageName = stageSeq[i]
+        if (!isStageRequired(priorStageName, session))
+          continue // skip non-required stages
+        const priorStage = session.stages.find(s => s.stageName === priorStageName)
+        if (!priorStage || priorStage.status !== StageStatus.COMPLETED) {
+          throw new Error(
+            `Cannot submit ${stageName} — required stage ${priorStageName} has not been completed yet.`,
+          )
+        }
+      }
+
       if (!session.currentStage || session.currentStage.stageName !== stageName) {
         throw new Error(
           `Cannot save output for "${stageName}" — current stage is "${session.currentStage?.stageName ?? 'none'}"`,
@@ -261,9 +286,20 @@ export const sessionService = {
         },
       })
 
+      // Find the next applicable stage
+      // Skip conditional stages that don't apply to this session (e.g., OUTLINE for non-chaptered)
       const stageSequence = getStagesForMode(session.mode)
       const currentIndex = stageSequence.indexOf(stageName)
-      const nextStageName = stageSequence[currentIndex + 1] ?? null
+      let nextStageName: string | null = null
+
+      for (let i = currentIndex + 1; i < stageSequence.length; i++) {
+        const candidate = stageSequence[i]
+        // Skip stages that are conditional AND not required for this session
+        if (!isStageRequired(candidate, session) && !OPTIONAL_STAGES.has(candidate))
+          continue
+        nextStageName = candidate
+        break
+      }
 
       if (nextStageName) {
         const nextStage = session.stages.find(s => s.stageName === nextStageName)!
