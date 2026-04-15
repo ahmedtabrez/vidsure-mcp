@@ -1,10 +1,17 @@
 import { z } from 'zod'
 
+export const CognitiveLoad = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+} as const
+
 export const personaSchema = z.object({
   tone: z.string(),
   targetAudience: z.string(),
   contentNiche: z.string(),
   vocabularyStyle: z.string(),
+  cognitiveLoad: z.enum(CognitiveLoad).optional().describe('LOW = fewer stats, more stories/visuals. MEDIUM = balanced. HIGH = data-heavy, technical terms ok.'),
   forbiddenTopics: z.array(z.string()).default([]),
   examplePhrases: z.array(z.string()).default([]),
 })

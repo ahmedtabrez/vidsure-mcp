@@ -32,6 +32,7 @@ async function main() {
         tone: 'analytical, provocative, balanced',
         targetAudience: 'curious adults, 25-45',
         contentNiche: 'tech commentary, geopolitics',
+        cognitiveLoad: 'MEDIUM',
         vocabularyStyle: '70% Hindi, 30% English. Use English for technical terms and internet culture references. Hindi for emotional moments and conversational flow.',
         forbiddenTopics: [],
         examplePhrases: [
@@ -78,6 +79,7 @@ async function main() {
         tone: 'analytical, provocative, balanced',
         targetAudience: 'curious adults, 25-45',
         contentNiche: 'tech commentary, geopolitics',
+        cognitiveLoad: 'MEDIUM',
         vocabularyStyle: '70% Hindi, 30% English. Use English for technical terms and internet culture references. Hindi for emotional moments and conversational flow.',
         forbiddenTopics: [],
         examplePhrases: [
