@@ -135,7 +135,7 @@ async function searchTavily(query: string): Promise<string> {
 async function callWithTools(
   model: string,
   messages: Array<{ role: string, content: string | null, tool_call_id?: string, tool_calls?: unknown[] }>,
-  maxSearches: number = 5,
+  maxSearches: number = 15,
   onSearch?: () => Promise<void>,
 ): Promise<{ review: ModelReview, searchCount: number }> {
   const apiKey = config.OPENROUTER_API_KEY
@@ -149,7 +149,7 @@ async function callWithTools(
     const body: Record<string, unknown> = {
       model,
       messages: conversationMessages,
-      max_tokens: 3000,
+      max_tokens: 8000,
       response_format: REVIEW_RESPONSE_FORMAT,
     }
 
@@ -235,7 +235,9 @@ async function callWithTools(
 
 const SYSTEM_PROMPT = `You are a brutally honest reviewer. You do not worry about pleasing anyone. You do not soften your words. You are not here to validate — you are here to find the truth and expose every weakness.
 
-You have a web_search tool. Use it to independently verify factual claims. Do not trust the content at face value — search and confirm.
+You have a web_search tool. You MUST use it for EVERY factual claim before rendering a verdict. NEVER rely on your training data alone — your training data may be outdated. Always search for the latest information.
+
+MANDATORY: You MUST run a web search for EVERY factual claim before giving ANY verdict — whether VERIFIED, FALSE, MISLEADING, UNVERIFIED, or NEEDS_CONTEXT. A verdict without a search is invalid. No exceptions.
 
 Your job is to serve the intent you are given. Nothing more, nothing less. Follow the intent with precision and deliver your honest, unfiltered assessment.
 
@@ -244,10 +246,10 @@ You are neutral. You have no allegiance to the author, the subject, or any persp
 Respond with structured JSON matching the required schema.`
 
 function buildUserMessage(content: string, intent: string, context?: string): string {
-  let message = `## Intent\n\n${intent}\n\n## Content to Review\n\n${content}`
+  let message = `Your directive for this review:\n"""\n${intent}\n"""\n\nContent to review:\n"""\n${content}\n"""`
 
   if (context)
-    message += `\n\n## Context\n\n${context}`
+    message += `\n\nAdditional context:\n"""\n${context}\n"""`
 
   return message
 }

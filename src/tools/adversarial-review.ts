@@ -2,6 +2,28 @@ import type { FastMCP } from 'fastmcp'
 import { z } from 'zod'
 import { adversarialReviewService } from '../services/adversarial-review.service.js'
 
+/**
+ * Strip source URLs, titles, and descriptions from content before sending to reviewers.
+ * Reviewers must independently verify claims, not validate provided sources.
+ */
+function stripSources(content: string): string {
+  try {
+    const parsed = JSON.parse(content)
+    if (parsed.evidence && Array.isArray(parsed.evidence)) {
+      parsed.evidence = parsed.evidence.map((e: Record<string, unknown>) => ({
+        keyTakeaways: e.keyTakeaways,
+        evidenceType: e.evidenceType,
+      }))
+    }
+    // Keep caseStatement, counterPoints, restingCase as-is
+    return JSON.stringify(parsed)
+  }
+  catch {
+    // Not JSON — return as-is (e.g., script text)
+    return content
+  }
+}
+
 export function registerAdversarialReviewTools(server: FastMCP) {
   server.addTool({
     name: 'run_adversarial_review',
@@ -9,7 +31,7 @@ export function registerAdversarialReviewTools(server: FastMCP) {
     parameters: z.object({
       session_id: z.string().uuid().describe('The session this review is for'),
       content: z.string().describe('The content to review — research findings, script text, etc.'),
-      intent: z.string().describe('What the review should focus on — e.g. "Fact-check all claims and verify sources" or "Review script for narrative flow, pacing, and engagement"'),
+      intent: z.string().describe('What the review should focus on — e.g. "Independently verify each factual claim" or "Review script for narrative flow and engagement"'),
       context: z.string().optional().describe('Additional context — channel persona, user stance, topic background'),
     }),
     execute: async (params, { log, reportProgress }) => {
@@ -22,8 +44,11 @@ export function registerAdversarialReviewTools(server: FastMCP) {
       log.info('Analyzing your content...')
       await reportProgress({ progress: 0, total: 4 })
 
+      // Strip source URLs/titles so reviewers independently verify claims
+      const cleanContent = stripSources(params.content)
+
       const result = await adversarialReviewService.review({
-        content: params.content,
+        content: cleanContent,
         intent: params.intent,
         context: params.context,
         onProgress: async (event, current, total) => {
