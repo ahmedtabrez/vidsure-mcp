@@ -17,6 +17,7 @@ export const channelService = {
     strategy?: Record<string, unknown>
     voiceoverConfig?: Record<string, unknown>
     styleConfig?: Record<string, unknown>
+    styleProfile?: string
     additionalInstructions?: string
   }) {
     const slug = normalizeSlug(data.slug)
@@ -36,6 +37,7 @@ export const channelService = {
         strategy: (data.strategy as Prisma.InputJsonValue) ?? Prisma.DbNull,
         voiceoverConfig: (data.voiceoverConfig as Prisma.InputJsonValue) ?? Prisma.DbNull,
         styleConfig: (data.styleConfig as Prisma.InputJsonValue) ?? Prisma.DbNull,
+        styleProfile: data.styleProfile ?? null,
         additionalInstructions: data.additionalInstructions ?? null,
       },
     })
@@ -56,6 +58,7 @@ export const channelService = {
     voiceoverConfig?: Record<string, unknown>
     styleConfig?: Record<string, unknown>
     apiKeys?: Record<string, unknown>
+    styleProfile?: string
     additionalInstructions?: string
   }) {
     const normalized = normalizeSlug(slug)
@@ -82,6 +85,8 @@ export const channelService = {
       data.styleConfig = config.styleConfig
     if (config.apiKeys !== undefined)
       data.apiKeys = config.apiKeys
+    if (config.styleProfile !== undefined)
+      data.styleProfile = config.styleProfile
     if (config.additionalInstructions !== undefined)
       data.additionalInstructions = config.additionalInstructions
 
@@ -122,6 +127,7 @@ export const channelService = {
       styleConfig: channel.styleConfig,
       persona: channel.persona,
       strategy: channel.strategy,
+      styleProfile: channel.styleProfile,
       additionalInstructions: channel.additionalInstructions,
       apiKeys: services,
     }

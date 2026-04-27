@@ -2,6 +2,7 @@ import { ScriptStyle, VideoFormat } from '@prisma/client'
 
 export enum StageName {
   RESEARCH = 'RESEARCH',
+  STYLE = 'STYLE',
   OUTLINE = 'OUTLINE',
   SCRIPT = 'SCRIPT',
   SCRIPT_REVIEW = 'SCRIPT_REVIEW',
@@ -29,6 +30,7 @@ export function isStageRequired(stageName: string, session: { format: string, sc
 export const STAGE_SEQUENCES = {
   FULL_AI: [
     StageName.RESEARCH,
+    StageName.STYLE,
     StageName.OUTLINE,
     StageName.SCRIPT,
     StageName.SCRIPT_REVIEW,

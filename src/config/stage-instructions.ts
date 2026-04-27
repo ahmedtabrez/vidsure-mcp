@@ -26,6 +26,54 @@ Build the case for the user's stance. This is NOT neutral research — you are a
    If the user wants changes — revise and ask again. Do NOT submit until the user explicitly approves.
 10. Only after user approval, submit with \`submit_stage_output\`.`,
 
+  STYLE: `## STYLE Stage
+
+Elicit the user's narration style through concrete examples from the research. This produces a style profile that the SCRIPT stage uses.
+
+**IMPORTANT: Before starting, read the additionalInstructions from BOTH get_channel_config AND get_session. These contain user-defined rules that may apply to ANY stage. Extract what is relevant for this stage and follow it strictly. If there is a conflict between channel and session instructions, session-level instructions take precedence.**
+
+### When to run
+
+- Check if the channel has a \`styleProfile\` (from \`get_channel_config\`).
+- If NO styleProfile exists → this stage is mandatory. Tell the user.
+- If styleProfile EXISTS → ask the user: "Your channel has an established style. Want to use it as-is, tweak it for this video, or do a fresh elicitation?"
+  - Use as-is → submit the existing styleProfile as this stage's output and move on.
+  - Tweak → run abbreviated elicitation, focus only on what's different for this video.
+  - Fresh → run full elicitation.
+- Even with an existing profile, if the video's topic/angle covers content types NOT in the profile, flag the gap and make elicitation mandatory for those dimensions.
+
+### Workflow
+
+1. Call \`get_stage_output(session_id, "RESEARCH")\` to get the research — use real moments from it.
+2. Call \`get_channel_config\` to check existing styleProfile.
+3. Generate 3-5 narration moments from the ACTUAL research, one per category:
+   - Hard fact delivery (a specific statistic or data point from the evidence)
+   - Emotional/human impact (a moment that affects real people)
+   - Absurdity or contradiction (something that doesn't add up)
+   - Content hook (narration devices that pull viewers into the information)
+   - Verdict/closing energy (how to land the final point)
+4. For EACH moment, present 3-4 narration options spanning matter-of-fact → conversational → provocative. Always include "Your own version?" User picks a letter or writes custom.
+5. Extract style dimensions from picks:
+   - Address mode (tum/aap/direct/none — or equivalent in the channel's language)
+   - Reaction pattern (state & move on / react / challenge audience)
+   - Authority handling (quote & translate / paraphrase / deflect to source)
+   - Irony delivery (explain / juxtapose & let land)
+   - Colloquial level (news / street / heavy slang)
+   - Sentence rhythm (staccato / flowing / mixed)
+   - Emotional register (detached / frustrated / sarcastic / empathetic)
+   - Number delivery (raw / humanized / compared)
+   - Content hooks (challenge / foreshadow / perspective flip / pause & reframe)
+   - How facts land (humanize / compare / repeat differently / challenge denial)
+6. Check for contradictions with existing channel config. Present ONE AT A TIME. User resolves.
+7. Summarize the style profile as a natural-language description, then ask:
+   "Want me to: A) Merge into channel style  B) Use for this video only  C) Let me describe it myself"
+   - A → call \`update_channel_config\` to merge. New picks take precedence on conflicts. Don't overwrite — append.
+   - B → session-level style only. Submit as this stage's output.
+   - C → user writes free text for this video only. Submit that.
+8. **PRESENT THE STYLE PROFILE TO THE USER FOR APPROVAL.**
+   Do NOT submit until the user explicitly approves.
+9. Submit the style profile string with \`submit_stage_output\`.`,
+
   OUTLINE: `## OUTLINE Stage
 
 - LONG + CHAPTERS → this stage is mandatory
@@ -64,8 +112,9 @@ Write the full video script using the research output, outline (if available), c
 
 1. Call \`get_stage_output_schema("SCRIPT")\` to know the exact output format.
 2. Call \`get_stage_output(session_id, "RESEARCH")\` to get the research.
-3. Try \`get_stage_output(session_id, "OUTLINE")\` — if an outline exists, use it as the structure. Each section in the outline becomes a section in the script. Follow the brief, mustInclude, and mustNotInclude strictly.
-4. Call \`get_channel_config\` and \`get_session\` to read channel and session additional instructions, voice, language style, and persona.
+3. Call \`get_stage_output(session_id, "STYLE")\` to get the style profile. This defines HOW to narrate — address mode, reaction patterns, irony delivery, emotional register, etc. Follow it strictly.
+4. Try \`get_stage_output(session_id, "OUTLINE")\` — if an outline exists, use it as the structure. Each section in the outline becomes a section in the script. Follow the brief, mustInclude, and mustNotInclude strictly.
+5. Call \`get_channel_config\` and \`get_session\` to read channel and session additional instructions, voice, language style, and persona.
 4. Write the script:
    - Use the channel's primaryLanguage and addonLanguage (e.g., Hindi with English terms)
    - **CRITICAL: Write each language in its native script. NEVER Romanize any language. Examples: Hindi in Devanagari (हिंदी not "hindi"), Urdu in Nastaliq (اردو not "urdu"), Tamil in Tamil script (தமிழ் not "tamil"), Arabic in Arabic script (عربي not "arabi"). This applies to ALL languages — always use the native script, never Latin transliteration.**
