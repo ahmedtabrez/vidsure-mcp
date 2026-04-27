@@ -67,9 +67,17 @@ export const scriptOutputSchema = z.object({
 
 export type ScriptOutput = z.infer<typeof scriptOutputSchema>
 
+export const styleOutputSchema = z.object({
+  styleProfile: z.string().describe('Natural-language description of the narration style — dimensions, preferences, examples'),
+  mergedToChannel: z.boolean().describe('Whether this was merged into the channel config'),
+})
+
+export type StyleOutput = z.infer<typeof styleOutputSchema>
+
 // Stage schema registry — add new stage schemas here
 export const stageOutputSchemas: Partial<Record<string, z.ZodType>> = {
   RESEARCH: researchOutputSchema,
+  STYLE: styleOutputSchema,
   OUTLINE: outlineOutputSchema,
   SCRIPT: scriptOutputSchema,
   SCRIPT_REVIEW: scriptOutputSchema,
